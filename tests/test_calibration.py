@@ -179,7 +179,7 @@ def test_current_measurement_fit_requires_complete_matching_workload():
     ).training_fields()
     data = {
         "schema_version": 2,
-        "estimator_version": "0.4.0",
+        "estimator_version": "0.5.0",
         "success": True,
         "status": "success",
         "config": {**config, "steps": 3},

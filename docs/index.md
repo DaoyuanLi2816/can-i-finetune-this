@@ -46,12 +46,12 @@ effective settings and the source of evidence visible.
 ## One install, a useful first answer
 
 ```console
-python -m pip install canifinetune==0.4.1
+python -m pip install canifinetune
 canifinetune estimate --model Qwen/Qwen2.5-1.5B-Instruct --method qlora --gpu-vram-gb 16 --seq-len 2048 --offline
 canifinetune demo
 ```
 
-**8.420 GiB · YES against 16 GiB · heuristic confidence medium.** The estimate
+**8.024 GiB · YES against 16 GiB · heuristic confidence medium.** The estimate
 is a planning budget, not a promise that a long training run cannot OOM.
 Create a virtual environment first; [platform-specific instructions](quickstart.md)
 cover native Windows and Linux/WSL.
@@ -78,13 +78,17 @@ truncation and save/reload behavior.
 
 ## What the evidence supports
 
-Four prospective 0.5B LoRA/QLoRA observations on one Windows RTX 4080 succeeded
-with reserved peaks of **1.666–2.398 GiB**. Their old/new predictions are identical:
-**46.2% MAPE**, all four overestimates, no demonstrated accuracy improvement.
-This small frozen cohort is distinct from historical fitting data and package
-execution checks. It does not establish cross-GPU accuracy or a general OOM risk.
+Multi-GPU measurements span **four NVIDIA GPUs (14.6 GiB to 79.3 GiB)**:
+Windows RTX 4080 plus Linux Colab **Tesla T4** (`fp16`), **NVIDIA L4** (`bf16`),
+and **A100-SXM4-80GB** (`bf16`), covering 0.5B–14B models, LoRA/QLoRA/full
+fine-tuning, and 4 verified CUDA OOM boundaries. With workload-scaled allocator
+overhead (`0.5.0`), retrospective error across all 38 successful runs drops from
+**31.20% MAPE** (`0.4.0`, up to `+253.3%` on A100-80GB) to **6.37% MAPE**
+(`-9.2%` to `+14.3%`), with **0/36** false-feasible and **0/4** false-infeasible
+predictions.
 
-[Prospective report and raw records](validation-0.4.0.md) ·
+[0.5.0 multi-GPU measurements](multigpu-validation-0.5.0.md) ·
+[0.4.0 prospective report](validation-0.4.0.md) ·
 [Historical development evidence](rtx4080_baselines.md) ·
 [Compatibility](compatibility.md)
 

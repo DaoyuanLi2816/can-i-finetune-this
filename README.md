@@ -9,16 +9,17 @@
 </p>
 
 [![CI](https://github.com/DaoyuanLi2816/can-i-finetune-this/actions/workflows/ci.yml/badge.svg)](https://github.com/DaoyuanLi2816/can-i-finetune-this/actions/workflows/ci.yml)
-[![PyPI 0.4.1](https://img.shields.io/badge/PyPI-v0.4.1-blue)](https://pypi.org/project/canifinetune/0.4.1/)
+[![PyPI](https://img.shields.io/pypi/v/canifinetune)](https://pypi.org/project/canifinetune/)
 [![Docs](https://img.shields.io/badge/docs-online-0f766e)](https://daoyuanli2816.github.io/can-i-finetune-this/)
 [![Python](https://img.shields.io/badge/core-Python%203.10–3.14-2563eb)](https://daoyuanli2816.github.io/can-i-finetune-this/compatibility/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/DaoyuanLi2816/can-i-finetune-this/blob/v0.4.1/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/DaoyuanLi2816/can-i-finetune-this/blob/main/LICENSE)
 
 **Can I fine-tune this LLM on my GPU? Make a plan before loading the weights.**
 
-You have one consumer NVIDIA GPU and an open-weight model in mind. How much
-memory will training need? Which sequence length, batch size and LoRA rank
-should you start with? What should you change when the budget is tight?
+You have a single NVIDIA GPU — from a 15–16 GiB consumer or cloud card (T4,
+RTX 4080) to an L4 (22 GiB) or A100 (80 GiB) — and an open-weight model in mind.
+How much memory will training need? Which sequence length, batch size and LoRA
+rank should you start with? What should you change when the budget is tight?
 
 `canifinetune` turns those questions into a memory breakdown, configuration
 suggestions and a runnable recipe. Then it helps you measure an actual local run
@@ -30,14 +31,15 @@ and no model-weight download**.
 Start in a virtual environment; you do not need to clone this repository.
 
 ```console
-python -m pip install canifinetune==0.4.1
+python -m pip install canifinetune
 canifinetune estimate --model Qwen/Qwen2.5-1.5B-Instruct --method qlora --gpu-vram-gb 16 --seq-len 2048 --offline
 canifinetune demo
 ```
 
-The estimate is **8.420 GiB**, `YES` against a 16 GiB budget, with heuristic
-confidence `medium`. It includes the stock logits/loss allocation and a separate
-safety allowance. A planning result is not a guarantee that training will fit.
+The 0.5.0 estimate is **8.024 GiB**, `YES` against a 16 GiB budget, with heuristic
+confidence `medium`. It includes the stock logits/loss allocation, workload-scaled
+allocator headroom and a separate 5% safety allowance. A planning result is not a
+guarantee that training will fit.
 
 `demo` serves a local interactive entry at [127.0.0.1:8765](http://127.0.0.1:8765).
 Choose a model, training settings and total/currently-free memory; inspect the
@@ -83,34 +85,44 @@ Benchmarks cover loading, first optimizer-state allocation and the bounded updat
 
 ## What has been measured
 
-On a native Windows RTX 4080, four predeclared Qwen2.5-0.5B-Instruct cases covered
-LoRA/QLoRA at sequence 256/512, with three updates each. Reserved peaks ranged
-from **1.666 to 2.398 GiB**. Old/new estimator predictions were identical and
-conservative: **46.2% MAPE**, four overestimates, no demonstrated accuracy gain.
+Empirical benchmarks now cover **four NVIDIA GPUs across 14.6 GiB to 79.3 GiB**
+(native Windows RTX 4080 plus Linux Colab **Tesla T4** `fp16`, **NVIDIA L4** `bf16`,
+and **A100-SXM4-80GB** `bf16`), spanning **0.5B to 14B** models (`Qwen2.5`,
+`Qwen3-8B`, `TinyLlama-1.1B`, `SmolLM2-1.7B`), **LoRA / QLoRA / full fine-tuning**,
+and **4 verified CUDA OOM boundaries**:
 
-This is a small prospective cohort on one GPU/model, separate from historical
-measurements used during estimator development. It does not establish a general
-OOM probability. Candidate/public-package qualification additionally executes
-CPU full/LoRA and CUDA LoRA/QLoRA updates, saves and reloads. Tiny smoke proves the
-pipeline, not useful fine-tuned language quality.
+| GPU (VRAM, OS, dtype) | Cases (`ok + oom`) | 0.4.0 MAPE | 0.5.0 MAPE | 0.5.0 error range | False feasible | False infeasible |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| RTX 4080 (`15.99 GiB`, Win, `bf16`) | `4 + 0` | 46.23% | **5.76%** | `-6.1%` to `+11.4%` | `0/4` | — |
+| Tesla T4 (`14.56 GiB`, Linux, `fp16`) | `11 + 1` | 18.70% | **6.17%** | `-9.2%` to `+12.7%` | `0/10` | `0/1` |
+| NVIDIA L4 (`22.03 GiB`, Linux, `bf16`) | `11 + 2` | 19.83% | **7.37%** | `-9.2%` to `+14.3%` | `0/10` | `0/2` |
+| A100-SXM4 (`79.25 GiB`, Linux, `bf16`) | `12 + 1` | 48.06% | **5.85%** | `-9.2%` to `+9.7%` | `0/12` | `0/1` |
+| **All 4 GPUs combined** | **`38 + 4`** | **31.20%** | **6.37%** | **`-9.2%` to `+14.3%`** | **`0/36`** | **`0/4`** |
 
-[Prospective validation and raw records](https://daoyuanli2816.github.io/can-i-finetune-this/validation-0.4.0/) ·
+Measuring identical workloads across 14.6 GiB, 22.0 GiB, and 79.3 GiB showed that
+PyTorch's caching-allocator gap does not grow linearly with total GPU VRAM (which
+had pushed 0.4.0 error to `+253.3%` on A100-80GB). Replacing the flat 8%-of-VRAM
+charge with workload-scaled overhead (`0.25 GiB + min(0.10 * working_set, 2.0 GiB)`)
+brings retrospective error across all four GPUs down to **6.37% MAPE** (median
+`+3.62%`). Because this overhead update was informed by the multi-GPU observations,
+these numbers are retrospective fit evidence rather than a blind prospective proof.
+
+[0.5.0 multi-GPU measurements](https://daoyuanli2816.github.io/can-i-finetune-this/multigpu-validation-0.5.0/) ·
+[0.4.0 prospective validation](https://daoyuanli2816.github.io/can-i-finetune-this/validation-0.4.0/) ·
 [Historical baselines](https://daoyuanli2816.github.io/can-i-finetune-this/rtx4080_baselines/)
 
 ## Install and compatibility
 
 | Layer | Install | Scope |
 | --- | --- | --- |
-| Core | `pip install canifinetune==0.4.1` | Python 3.10–3.14; estimate, recommend, recipes, reports and local demo |
-| Training | Qualified Torch wheel, then `pip install "canifinetune[train]==0.4.1"` with constraints | Python 3.12; real training and benchmarks |
-| Reporting extras | `pip install "canifinetune[report]==0.4.1"` | Optional pandas/tabulate |
+| Core | `pip install canifinetune` | Python 3.10–3.14; estimate, recommend, recipes, reports and local demo |
+| Training | Qualified Torch wheel, then `pip install "canifinetune[train]"` with constraints | Python 3.10–3.13; real training and benchmarks |
+| Reporting extras | `pip install "canifinetune[report]"` | Optional pandas/tabulate |
 
-Training uses Torch 2.6, minimum/recommended Transformers/PEFT/Accelerate stacks
-and bitsandbytes 0.49.2. The quickstart separates Windows and Linux/WSL commands.
-Native Windows CPU/CUDA and Linux CPU are qualified; WSL GPU, other GPUs, Flash
-Attention and Liger are not qualified. CPU requires fp32; pre-quantized bases,
-remote model code and distributed training are outside supported execution.
-Inference artifacts do not include full optimizer/RNG resume state.
+Training supports `torch 2.6–2.15`, `transformers 4.57.6–5.26`, `peft 0.18.1–0.22`,
+`accelerate 1.12–1.16`, and `bitsandbytes 0.49.2–0.51`. Native Windows RTX 4080
+CUDA/CPU, Linux CPU, and Linux CUDA on **T4 / L4 / A100-80GB** (PyTorch 2.14+cu130)
+are empirically measured; Flash Attention and Liger remain experimental/unqualified.
 
 [Compatibility and migration](https://daoyuanli2816.github.io/can-i-finetune-this/compatibility/) ·
 [Troubleshooting](https://daoyuanli2816.github.io/can-i-finetune-this/troubleshooting/)

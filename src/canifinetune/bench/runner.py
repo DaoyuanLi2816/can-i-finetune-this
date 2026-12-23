@@ -27,6 +27,7 @@ from ..training.runtime import (
     attach_adapter,
     effective_configuration,
     failure_kind,
+    is_native_bf16_supported,
     load_model,
     software_stack,
 )
@@ -53,7 +54,7 @@ class BenchConfig(TrainingConfig):
 
 class BenchResult(BaseModel):
     schema_version: int = 2
-    estimator_version: str = "0.4.0"
+    estimator_version: str = "0.5.0"
     units: str = "GiB"
     status: str = "not_run"
     completed_steps: int = 0
@@ -134,9 +135,7 @@ def _torch_env() -> dict[str, Any]:
         out["torch_version"] = torch.__version__
         out["cuda_version"] = getattr(torch.version, "cuda", "") or ""
         out["cudnn_version"] = getattr(torch.backends.cudnn, "version", lambda: "")()
-        out["bf16_supported"] = (
-            bool(torch.cuda.is_bf16_supported()) if torch.cuda.is_available() else False
-        )
+        out["bf16_supported"] = is_native_bf16_supported()
     except Exception:
         out["torch_version"] = "not installed"
     return out

@@ -1,0 +1,95 @@
+{
+  "gpu_tag": "A100",
+  "cohort": "multi-gpu-2026-12",
+  "total_gib": 79.2507,
+  "bf16_supported": true,
+  "stack": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "canifinetune": "0.4.1"
+  },
+  "total_elapsed_s": 469.3,
+  "cases": [
+    {
+      "name": "qwen25-0.5b_lora_s512_b1_r8_adamw",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 25.1
+    },
+    {
+      "name": "qwen25-1.5b_qlora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 28.0
+    },
+    {
+      "name": "qwen25-3b_full_s1024_b1_adamw_fused",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 33.1
+    },
+    {
+      "name": "qwen25-7b_qlora_s2048_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 63.1
+    },
+    {
+      "name": "qwen25-7b_lora_s2048_b1_r16_adamw_fused",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 16.6
+    },
+    {
+      "name": "qwen25-7b_lora_s2048_b2_r16_alllin",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 17.5
+    },
+    {
+      "name": "qwen25-7b_lora_s1024_b1_r16_nockpt",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 14.9
+    },
+    {
+      "name": "qwen3-8b_qlora_s2048_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 66.7
+    },
+    {
+      "name": "qwen3-8b_lora_s2048_b1_r16_adamw_fused",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 17.1
+    },
+    {
+      "name": "qwen25-14b_qlora_s2048_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 106.5
+    },
+    {
+      "name": "qwen25-14b_lora_s1024_b1_r16_adamw_fused",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 21.6
+    },
+    {
+      "name": "qwen25-7b_full_s1024_b1_adamw_fused",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 13.2
+    },
+    {
+      "name": "qwen25-14b_full_s1024_b1_adamw_oomprobe",
+      "rc": 0,
+      "status": "oom",
+      "elapsed_s": 17.6
+    }
+  ]
+}

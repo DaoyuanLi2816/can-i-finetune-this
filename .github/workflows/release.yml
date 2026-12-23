@@ -39,7 +39,7 @@ jobs:
       - name: Qualify installed candidate with real offline CPU training
         run: |
           python -m venv "$RUNNER_TEMP/train"
-          "$RUNNER_TEMP/train/bin/pip" install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/train/bin/pip" install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           wheel="$(realpath dist/*.whl)"
           "$RUNNER_TEMP/train/bin/pip" install "canifinetune[train] @ file://$wheel" -c constraints/train-recommended.txt
           cd "$RUNNER_TEMP"

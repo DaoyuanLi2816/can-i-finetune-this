@@ -88,6 +88,18 @@ def failure_kind(exc):
     return "runtime_error"
 
 
+def is_native_bf16_supported() -> bool:
+    """Return True only when CUDA hardware supports native BF16 (excludes software emulation on Turing)."""
+    import torch
+
+    if not torch.cuda.is_available():
+        return False
+    try:
+        return bool(torch.cuda.is_bf16_supported(including_emulation=False))
+    except TypeError:
+        return bool(torch.cuda.is_bf16_supported())
+
+
 def validate_device(config, device):
     import torch
 
@@ -116,9 +128,9 @@ def validate_device(config, device):
                 "CUDA unavailable; select device=cpu and fp32 for a tiny full/LoRA run"
             )
         torch.cuda.set_device(0)
-        if config.base_dtype == "bf16" and not torch.cuda.is_bf16_supported():
+        if config.base_dtype == "bf16" and not is_native_bf16_supported():
             raise ValueError(
-                "requested bf16 is unsupported; explicitly choose fp16 and re-estimate"
+                "requested bf16 is unsupported on this GPU (no native BF16 support); explicitly choose fp16 and re-estimate"
             )
 
 
@@ -306,7 +318,7 @@ def train(config: RunConfig):
         "timestamp": utc_now_iso(),
         "requested_configuration": config.model_dump(),
         "software": software_stack(),
-        "estimate_version": "0.4.0",
+        "estimate_version": "0.5.0",
         "units": "GiB",
     }
     _write_json(output / "run.json", record)

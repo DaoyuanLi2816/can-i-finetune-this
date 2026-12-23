@@ -1,10 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
+- Add 38 isolated-subprocess Linux CUDA measurements across **Tesla T4** (`14.56 GiB`,
+  `fp16`), **NVIDIA L4** (`22.03 GiB`, `bf16`), and **A100-SXM4-80GB** (`79.25 GiB`,
+  `bf16`), covering 0.5B–14B models (`Qwen2.5`, `Qwen3-8B`, `TinyLlama-1.1B`,
+  `SmolLM2-1.7B`), LoRA/QLoRA/full fine-tuning, and 4 verified CUDA OOM boundaries
+  (`benchmarks/multigpu-0.5.0/`).
+- Replace the flat `8% * total_vram` CUDA overhead model (`estimator_version 0.4.0`,
+  up to `+253.3%` error on A100-80GB) with workload-scaled allocator overhead
+  (`0.25 GiB + min(0.10 * working_set, 2.0 GiB)`, `estimator_version 0.5.0`),
+  reducing combined 4-GPU retrospective error from **31.20% MAPE** to **6.37% MAPE**
+  (`-9.2%` to `+14.3%`, `0/36` false-feasible, `0/4` false-infeasible).
+- Fix BF16 hardware detection (`torch.cuda.is_bf16_supported(including_emulation=False)`)
+  so Turing GPUs (`sm_75`, e.g. Tesla T4) accurately report non-native BF16.
+- Add `Qwen/Qwen2.5-14B-Instruct`, `Qwen/Qwen3-8B`, and `HuggingFaceTB/SmolLM2-1.7B-Instruct`
+  to the offline curated model catalog (`KNOWN_MODELS`).
+- Recognize `maintainer-colab` alongside `maintainer-local` in `evidence.error_summary`.
+- Expand training stack compatibility to `torch <2.16`, `transformers <5.27`,
+  `peft <0.23`, `accelerate <1.17`, and `bitsandbytes <0.52`, and add a reproducible
+  multi-GPU benchmark script (`scripts/run_colab_multigpu_bench.py`).
 - Remove the custom project logo and Chinese README/quickstart; keep the README
   and documentation in English with the banner, demo and architecture visuals.
-- Simplify the documentation home layout and restore the English search pipeline.
 
 ## 0.4.1
 

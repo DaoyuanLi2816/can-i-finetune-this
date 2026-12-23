@@ -188,3 +188,271 @@ def test_gradient_checkpointing_does_not_shrink_logits():
     off = estimate(EstimateRequest(**kwargs, gradient_checkpointing=False))
     assert on.memory.logits_gb == off.memory.logits_gb
     assert on.memory.activations_gb < off.memory.activations_gb
+
+
+# Multi-GPU reserved-peak measurements from Colab T4 (14.56 GiB, fp16),
+# NVIDIA L4 (22.03 GiB, bf16), and A100-SXM4-80GB (79.25 GiB, bf16).
+MEASURED_MULTIGPU_RESERVED = [
+    # (model_id, method, dtype, gpu_vram, seq, batch, rank, scope, opt, ckpt, reserved_gb)
+    (
+        "Qwen/Qwen2.5-0.5B-Instruct",
+        "lora",
+        "fp16",
+        14.563,
+        512,
+        1,
+        8,
+        "attention",
+        "adamw_torch",
+        True,
+        2.3672,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "qlora",
+        "fp16",
+        14.563,
+        1024,
+        1,
+        16,
+        "attention",
+        "paged_adamw_8bit",
+        True,
+        5.0840,
+    ),
+    (
+        "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+        "qlora",
+        "fp16",
+        14.563,
+        1024,
+        1,
+        16,
+        "attention",
+        "paged_adamw_8bit",
+        True,
+        2.0605,
+    ),
+    (
+        "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "qlora",
+        "fp16",
+        14.563,
+        1024,
+        1,
+        16,
+        "attention",
+        "paged_adamw_8bit",
+        True,
+        2.4941,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "qlora",
+        "fp16",
+        14.563,
+        1024,
+        1,
+        16,
+        "attention",
+        "paged_adamw_8bit",
+        True,
+        11.2363,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "full",
+        "bf16",
+        22.034,
+        1024,
+        1,
+        16,
+        "attention",
+        "adamw_torch_fused",
+        True,
+        13.9414,
+    ),
+    (
+        "Qwen/Qwen2.5-3B-Instruct",
+        "lora",
+        "bf16",
+        22.034,
+        2048,
+        1,
+        16,
+        "attention",
+        "adamw_torch_fused",
+        True,
+        11.8105,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "qlora",
+        "bf16",
+        22.034,
+        2048,
+        1,
+        16,
+        "attention",
+        "paged_adamw_8bit",
+        True,
+        15.8750,
+    ),
+    (
+        "Qwen/Qwen2.5-0.5B-Instruct",
+        "lora",
+        "bf16",
+        79.251,
+        512,
+        1,
+        8,
+        "attention",
+        "adamw_torch",
+        True,
+        2.3672,
+    ),
+    (
+        "Qwen/Qwen2.5-3B-Instruct",
+        "full",
+        "bf16",
+        79.251,
+        1024,
+        1,
+        16,
+        "attention",
+        "adamw_torch_fused",
+        True,
+        26.0898,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "lora",
+        "bf16",
+        79.251,
+        2048,
+        2,
+        16,
+        "all_linear",
+        "adamw_torch_fused",
+        True,
+        26.6152,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "full",
+        "bf16",
+        79.251,
+        1024,
+        1,
+        16,
+        "attention",
+        "adamw_torch_fused",
+        True,
+        58.7285,
+    ),
+    (
+        "Qwen/Qwen3-8B",
+        "qlora",
+        "bf16",
+        79.251,
+        2048,
+        1,
+        16,
+        "attention",
+        "paged_adamw_8bit",
+        True,
+        16.3379,
+    ),
+    (
+        "Qwen/Qwen3-8B",
+        "lora",
+        "bf16",
+        79.251,
+        2048,
+        1,
+        16,
+        "attention",
+        "adamw_torch_fused",
+        True,
+        21.6641,
+    ),
+    (
+        "Qwen/Qwen2.5-14B-Instruct",
+        "qlora",
+        "bf16",
+        79.251,
+        2048,
+        1,
+        16,
+        "attention",
+        "paged_adamw_8bit",
+        True,
+        21.4355,
+    ),
+    (
+        "Qwen/Qwen2.5-14B-Instruct",
+        "lora",
+        "bf16",
+        79.251,
+        1024,
+        1,
+        16,
+        "attention",
+        "adamw_torch_fused",
+        True,
+        31.2344,
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "model_id,method,dtype,gpu_vram,seq_len,batch,rank,scope,optimizer,ckpt,reserved_gb",
+    MEASURED_MULTIGPU_RESERVED,
+    ids=[
+        f"{m.split('/')[-1]}-{meth}-{int(vram)}g-s{s}"
+        for m, meth, _, vram, s, *_ in MEASURED_MULTIGPU_RESERVED
+    ],
+)
+def test_multigpu_process_reserved_proxy_stays_within_15_percent(
+    model_id, method, dtype, gpu_vram, seq_len, batch, rank, scope, optimizer, ckpt, reserved_gb
+):
+    est = estimate(
+        EstimateRequest(
+            model_id=model_id,
+            method=method,
+            base_dtype=dtype,
+            gpu_vram_gb=gpu_vram,
+            seq_len=seq_len,
+            micro_batch_size=batch,
+            lora_rank=rank,
+            lora_target_scope=scope,
+            optimizer=optimizer,
+            gradient_checkpointing=ckpt,
+            use_network=False,
+        )
+    )
+    proxy_gb = est.memory.total_estimated_gb - est.memory.safety_margin_gb
+    err = abs(proxy_gb - reserved_gb) / reserved_gb
+    assert err <= 0.15, (
+        f"proxy {proxy_gb:.3f} GiB vs measured reserved {reserved_gb:.3f} GiB "
+        f"({err * 100:.1f}% error) for {model_id} {method} on {gpu_vram} GiB GPU"
+    )
+
+
+def test_cuda_overhead_is_invariant_across_gpu_vram_sizes():
+    """Observed allocator overhead for the same workload was identical across
+    14.6 GiB T4, 22.0 GiB L4, and 79.3 GiB A100."""
+    common = {
+        "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "method": "lora",
+        "seq_len": 512,
+        "micro_batch_size": 1,
+        "lora_rank": 8,
+        "optimizer": "adamw_torch",
+        "use_network": False,
+    }
+    t4 = estimate(EstimateRequest(**common, gpu_vram_gb=14.563))
+    l4 = estimate(EstimateRequest(**common, gpu_vram_gb=22.034))
+    a100 = estimate(EstimateRequest(**common, gpu_vram_gb=79.251))
+    assert t4.memory.cuda_overhead_gb == l4.memory.cuda_overhead_gb == a100.memory.cuda_overhead_gb
+    assert a100.memory.cuda_overhead_gb < 1.0

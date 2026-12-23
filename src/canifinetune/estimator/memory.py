@@ -57,10 +57,13 @@ class MemoryBreakdown(BaseModel):
 
 
 class Estimate(BaseModel):
-    estimator_version: str = "0.4.0"
+    estimator_version: str = "0.5.0"
     units: str = "GiB (legacy *_gb fields)"
-    confidence_basis: str = "Heuristic evidence grade, not a calibrated probability interval. Historical data informed the formulas."
-    evidence_scope: str = "Historical RTX 4080 dense causal LM measurements; independent and cross-hardware accuracy is not guaranteed."
+    confidence_basis: str = "Heuristic evidence grade, not a calibrated probability interval. Multi-GPU measurements informed the formulas."
+    evidence_scope: str = (
+        "Dense causal LM measurements across RTX 4080 (16 GiB), Tesla T4 (14.6 GiB), "
+        "NVIDIA L4 (22.0 GiB), and A100-SXM4 (79.3 GiB); other hardware/software stacks are heuristic."
+    )
     requested_configuration: dict[str, Any] = Field(default_factory=dict)
     planned_configuration: dict[str, Any] = Field(default_factory=dict)
     measurement_target: str = (
@@ -159,20 +162,14 @@ def _compute_breakdown(req: EstimateRequest, md: ModelMetadata) -> MemoryBreakdo
     # retain the stock upper-planning proxy and explicitly mark low confidence.
 
     # 7) CUDA / fragmentation / safety.
-    cuda_b = F.cuda_overhead_bytes(available_vram_gb=req.gpu_vram_gb)
+    working_set_b = weights_b + quant_overhead_b + adapter_b + grad_b + opt_b + act_b + logits_b
+    cuda_b = F.cuda_overhead_bytes(
+        available_vram_gb=req.gpu_vram_gb,
+        working_set_bytes=working_set_b,
+    )
     safety_b = F.safety_margin_bytes(available_vram_gb=req.gpu_vram_gb)
 
-    total_b = (
-        weights_b
-        + quant_overhead_b
-        + adapter_b
-        + grad_b
-        + opt_b
-        + act_b
-        + logits_b
-        + cuda_b
-        + safety_b
-    )
+    total_b = working_set_b + cuda_b + safety_b
 
     return MemoryBreakdown(
         static_model_gb=round(bytes_to_gb(weights_b + adapter_b), 4),

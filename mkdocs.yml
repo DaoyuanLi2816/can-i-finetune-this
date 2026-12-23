@@ -64,7 +64,8 @@ nav:
       - Design: design.md
   - Measurements:
       - Read and contribute evidence: evidence.md
-      - Prospective validation: validation-0.4.0.md
+      - 0.5.0 multi-GPU validation: multigpu-validation-0.5.0.md
+      - 0.4.0 prospective validation: validation-0.4.0.md
       - Historical baselines: rtx4080_baselines.md
   - Maintainer:
       - Release process: releasing.md

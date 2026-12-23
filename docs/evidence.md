@@ -9,11 +9,15 @@
 | Installed-package qualification | Prove update/save/reload and effective configuration | Not language quality or estimator accuracy |
 | Community export | Supply a reviewable observation from another machine | Unreviewed by default; excluded from fits |
 
+The [0.5.0 multi-GPU report](multigpu-validation-0.5.0.md) adds 38 isolated-process
+Linux CUDA runs across Tesla T4 (`fp16`), NVIDIA L4 (`bf16`), and A100-SXM4-80GB
+(`bf16`), covering 0.5B–14B models, LoRA/QLoRA/full fine-tuning, and 4 verified
+OOM boundaries. Combined with the four frozen RTX 4080 observations, retrospective
+error drops from 31.20% MAPE (`0.4.0`) to 6.37% MAPE (`0.5.0`), with 0/36
+false-feasible and 0/4 false-infeasible counts.
+
 The [prospective 0.4.0 report](validation-0.4.0.md) preserves the four original
-observations and the old/new paired comparison. Predictions are unchanged:
-46.2% MAPE, four overestimates. False-feasible is 0/4 for the exact short workload
-and recorded free budget; false-infeasible is undefined without predicted-no
-samples. These counts do not estimate a calibrated general OOM probability.
+observations and the old/new paired comparison unchanged.
 
 ## Compare matching measurements
 

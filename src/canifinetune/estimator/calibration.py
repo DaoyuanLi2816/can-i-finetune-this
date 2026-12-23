@@ -23,7 +23,7 @@ class CalibrationSample(BaseModel):
     """One benchmark-derived (estimate, measured) pair."""
 
     config_signature: dict[str, Any] = Field(default_factory=dict)
-    estimator_version: str = "0.4.0"
+    estimator_version: str = "0.5.0"
     gpu_name: str
     torch_version: str
     cuda_version: str
@@ -59,7 +59,7 @@ class Calibration(BaseModel):
     """A bundle of calibration samples + a derived multiplicative correction."""
 
     schema_version: int = 3
-    estimator_version: str = "0.4.0"
+    estimator_version: str = "0.5.0"
     configuration_profiles: list[dict[str, Any]] = Field(default_factory=list)
     samples: list[CalibrationSample] = Field(default_factory=list)
     activation_scale: float = 1.0
@@ -81,7 +81,7 @@ class Calibration(BaseModel):
         gpu_vram_gb: float,
         config_signature: dict | None = None,
     ) -> bool:
-        if self.estimator_version != "0.4.0":
+        if self.estimator_version != "0.5.0":
             return False
         if self.configuration_profiles and config_signature not in self.configuration_profiles:
             return False
@@ -255,7 +255,7 @@ def _result_to_sample(data: dict[str, Any]) -> CalibrationSample | None:
     if data.get("provenance", {}).get("source") == "community":
         return None
     if data.get("schema_version") == 2:
-        if data.get("status") != "success" or data.get("estimator_version") != "0.4.0":
+        if data.get("status") != "success" or data.get("estimator_version") != "0.5.0":
             return None
         if not data.get("effective_configuration") or data.get("config", {}).get("forward_only"):
             return None

@@ -97,6 +97,18 @@ def test_report_denominators_exclude_marginal_unknown_community_and_fits():
     assert error_summary([])["mean_absolute_percentage_error"] is None
 
 
+def test_maintainer_colab_records_enter_error_summary():
+    colab_ok = record()
+    colab_ok["provenance"]["source"] = "maintainer-colab"
+    colab_oom = record("oom", predicted="no")
+    colab_oom["provenance"]["source"] = "maintainer-colab"
+    colab_oom["workload_match_verified"] = True
+    summary = error_summary([colab_ok, colab_oom])
+    assert summary["paired_successes"] == 1
+    assert summary["predicted_yes_actual_oom"] == {"numerator": 0, "denominator": 1, "rate": 0.0}
+    assert summary["predicted_no_actual_success"] == {"numerator": 0, "denominator": 1, "rate": 0.0}
+
+
 def test_failed_or_community_runs_cannot_fit_calibration():
     failed = record("oom")
     failed["measured"] = {"peak_reserved_gb": 3.5}

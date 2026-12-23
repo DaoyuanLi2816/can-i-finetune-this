@@ -1,0 +1,95 @@
+{
+  "gpu_tag": "T4",
+  "cohort": "multi-gpu-2026-12",
+  "total_gib": 14.5632,
+  "bf16_supported": false,
+  "stack": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "canifinetune": "0.4.1"
+  },
+  "total_elapsed_s": 806.4,
+  "cases": [
+    {
+      "name": "qwen25-0.5b_lora_s512_b1_r8_adamw",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 24.3
+    },
+    {
+      "name": "qwen25-0.5b_qlora_s512_b1_r8_adamw",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 13.2
+    },
+    {
+      "name": "qwen25-0.5b_lora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 12.7
+    },
+    {
+      "name": "qwen25-1.5b_qlora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 33.2
+    },
+    {
+      "name": "qwen25-1.5b_qlora_s2048_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 18.8
+    },
+    {
+      "name": "qwen25-1.5b_lora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 17.3
+    },
+    {
+      "name": "tinyllama-1.1b_qlora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 31.5
+    },
+    {
+      "name": "tinyllama-1.1b_lora_s2048_b1_r16_adamw",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 18.4
+    },
+    {
+      "name": "smollm2-1.7b_qlora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 71.2
+    },
+    {
+      "name": "qwen25-3b_qlora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 101.7
+    },
+    {
+      "name": "qwen25-7b_qlora_s1024_b1_r16_paged8",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 302.7
+    },
+    {
+      "name": "qwen25-7b_qlora_s2048_b1_r16_paged8_oomprobe",
+      "rc": 0,
+      "status": "oom",
+      "elapsed_s": 81.9
+    },
+    {
+      "name": "qwen25-7b_lora_s1024_b1_r16_adamw_oomprobe",
+      "rc": -9,
+      "status": "missing",
+      "elapsed_s": 52.0
+    }
+  ]
+}

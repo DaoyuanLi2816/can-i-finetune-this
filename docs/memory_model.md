@@ -168,8 +168,19 @@ estimator models the stock HF Trainer path and says so in `assumptions`.
 ## 7. CUDA / fragmentation overhead
 
 PyTorch's caching allocator, CUDA context, cuBLAS / cuDNN workspaces, and
-fragmentation eat a non-trivial fraction of VRAM. We model this as a flat
-fraction (default 8%) of the GPU's total VRAM. Calibration can tune this.
+fragmentation add a gap between `max_memory_allocated` and `max_memory_reserved`.
+Multi-GPU measurements across Tesla T4 (14.6 GiB), RTX 4080 (16.0 GiB),
+NVIDIA L4 (22.0 GiB), and A100-SXM4 (79.3 GiB) showed that this gap stays
+practically invariant with total GPU capacity for the same workload, instead
+scaling with the workload's allocated working set:
+
+```text
+cuda_overhead = 0.25 GiB + min(0.10 * working_set, 2.0 GiB)
+```
+
+Calibration can still tune this term for a specific local stack. See
+[0.5.0 multi-GPU measurements](multigpu-validation-0.5.0.md) for the exact
+cross-GPU evidence.
 
 ## 8. Safety margin
 

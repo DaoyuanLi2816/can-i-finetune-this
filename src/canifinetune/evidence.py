@@ -192,7 +192,7 @@ def error_summary(results):
         eligible = (
             data.get("schema_version") == 2
             and provenance.get("cohort") == "validation"
-            and provenance.get("source") == "maintainer-local"
+            and provenance.get("source") in {"maintainer-local", "maintainer-colab"}
             and provenance.get("review_status") == "verified"
             and data.get("effective_configuration")
             and not data.get("config", {}).get("forward_only")
@@ -204,7 +204,7 @@ def error_summary(results):
             eligible = (
                 data.get("schema_version") == 2
                 and provenance.get("cohort") == "validation"
-                and provenance.get("source") == "maintainer-local"
+                and provenance.get("source") in {"maintainer-local", "maintainer-colab"}
                 and provenance.get("review_status") == "verified"
             )
         if not eligible:

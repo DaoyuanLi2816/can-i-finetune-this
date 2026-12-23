@@ -3,17 +3,18 @@
 | Component | Qualified scope |
 | --- | --- |
 | Core | Python 3.10–3.14, no torch; Linux/Windows CI |
-| Training | Python 3.12, Torch 2.6.0; minimum/recommended combinations below |
+| Training | Python 3.12–3.13, Torch 2.6.0–2.15.0; minimum/recommended combinations below |
 | CPU | Real full/LoRA update, save/reload and data/failure tests on Linux and Windows |
-| CUDA | Native Windows RTX 4080, CUDA 12.4 wheel, LoRA/QLoRA update/save/reload |
+| CUDA | Native Windows RTX 4080 (`cu124`) plus Linux Colab **Tesla T4** (`fp16`), **NVIDIA L4** (`bf16`), and **A100-SXM4-80GB** (`bf16`, `torch 2.14.1+cu130`) |
 | Demo | Loopback stdlib server, desktop and 375px mobile layout |
 
 ## Reproduce a supported stack
 
-| Stack | Transformers | PEFT | Accelerate | bitsandbytes |
-| --- | --- | --- | --- | --- |
-| Minimum | 4.57.6 | 0.18.1 | 1.12.0 | 0.49.2 |
-| Recommended | 5.8.1 | 0.19.1 | 1.13.0 | 0.49.2 |
+| Stack | Torch | Transformers | PEFT | Accelerate | bitsandbytes |
+| --- | --- | --- | --- | --- | --- |
+| Minimum | 2.6.0 | 4.57.6 | 0.18.1 | 1.12.0 | 0.49.2 |
+| Recommended | 2.15.0 | 5.26.0 | 0.22.0 | 1.16.0 | 0.50.2 |
+| Colab measured (`0.5.0`) | 2.14.1+cu130 | 5.24.1 | 0.22.0 | 1.16.0 | 0.51.0 |
 
 Choose the CPU or CUDA Torch 2.6.0 wheel separately. Use the
 [constraints](https://github.com/DaoyuanLi2816/can-i-finetune-this/tree/v0.4.1/constraints)

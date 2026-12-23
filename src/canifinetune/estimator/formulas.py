@@ -18,10 +18,10 @@ References:
     0.87 GiB fp32 tied embedding), Qwen2.5-7B at 7.2 GiB (3.04 GiB packed +
     2 x 2.03 GiB fp32 untied embedding/lm_head).
 
-Coefficients were developed using historical RTX 4080 measurements. Those
-measurements are fit/development evidence, not an independent accuracy test.
-The prospective validation report records new runs without refitting to them.
-Other GPU/software/model configurations remain heuristic planning estimates.
+Coefficients were developed using historical RTX 4080 measurements and refined
+with multi-GPU allocator measurements spanning Tesla T4 (14.6 GiB), RTX 4080
+(16.0 GiB), NVIDIA L4 (22.0 GiB), and A100-SXM4 (79.3 GiB). Other GPU/software/
+model configurations remain heuristic planning estimates.
 """
 
 from __future__ import annotations
@@ -513,14 +513,32 @@ def logits_loss_bytes(
 # ---------------------------------------------------------------------------
 
 
-def cuda_overhead_bytes(*, available_vram_gb: float, overhead_fraction: float = 0.08) -> float:
+def cuda_overhead_bytes(
+    *,
+    available_vram_gb: float = 0.0,
+    working_set_bytes: float | None = None,
+    overhead_fraction: float = 0.10,
+    base_overhead_gb: float = 0.25,
+    max_dynamic_overhead_gb: float = 2.0,
+) -> float:
     """Headroom for CUDA context, allocator fragmentation, and workspaces.
 
-    Modeled as a fraction of the GPU's *available* VRAM, since fragmentation
-    grows with allocator size. Default 8% mirrors what we routinely measure
-    on 16 GB / 24 GB consumer cards.
+    Multi-GPU measurements across T4 (14.6 GiB), RTX 4080 (16.0 GiB), L4
+    (22.0 GiB), and A100-SXM4 (79.3 GiB) show that PyTorch's caching-allocator
+    gap (``peak_reserved - peak_allocated``) depends on the workload's working
+    set rather than scaling linearly with total GPU capacity. When
+    ``working_set_bytes`` is supplied, we charge a small fixed CUDA context
+    floor (default 0.25 GiB) plus a capped fraction of the working set
+    (default 10%, capped at 2.0 GiB). Legacy callers that only pass
+    ``available_vram_gb`` retain the historical 8%-of-VRAM fallback.
     """
-    return overhead_fraction * available_vram_gb * (1024.0**3)
+    gib = 1024.0**3
+    if working_set_bytes is not None:
+        dynamic = min(
+            max(0.0, working_set_bytes) * overhead_fraction, max_dynamic_overhead_gb * gib
+        )
+        return base_overhead_gb * gib + dynamic
+    return 0.08 * available_vram_gb * gib
 
 
 def safety_margin_bytes(*, available_vram_gb: float, margin_fraction: float = 0.05) -> float:
