@@ -1,6 +1,6 @@
 # Recommended qualified combination; newer upstream releases need requalification.
-torch==2.15.0
-transformers==5.26.0
+torch==2.16.0
+transformers==5.27.1
 peft==0.22.0
 accelerate==1.16.0
-bitsandbytes==0.50.2
+bitsandbytes==0.51.0
