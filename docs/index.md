@@ -78,6 +78,8 @@ truncation and save/reload behavior.
 
 ## What the evidence supports
 
+![0.5.0 multi-GPU calibration chart: cross-GPU MAPE drops from 31.20% to 6.37% across RTX 4080, Tesla T4, NVIDIA L4, and A100-80GB](assets/multigpu-mape-0.5.0.svg)
+
 Multi-GPU measurements span **four NVIDIA GPUs (14.6 GiB to 79.3 GiB)**:
 Windows RTX 4080 plus Linux Colab **Tesla T4** (`fp16`), **NVIDIA L4** (`bf16`),
 and **A100-SXM4-80GB** (`bf16`), covering 0.5B–14B models, LoRA/QLoRA/full

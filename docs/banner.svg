@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" role="img" aria-label="canifinetune — estimate, benchmark, and generate fine-tuning recipes for LLMs on consumer GPUs">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" role="img" aria-label="canifinetune — estimate, benchmark, and generate fine-tuning recipes for LLMs on a single GPU">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0f172a"/>
@@ -32,8 +32,8 @@
   </g>
 
   <!-- context pill -->
-  <rect x="40" y="178" width="200" height="28" rx="14" fill="#34d399" fill-opacity="0.10" stroke="#34d399" stroke-opacity="0.55"/>
-  <text x="54" y="196" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#a7f3d0">LoRA &#183; QLoRA &#183; single GPU</text>
+  <rect x="40" y="178" width="232" height="28" rx="14" fill="#34d399" fill-opacity="0.10" stroke="#34d399" stroke-opacity="0.55"/>
+  <text x="54" y="196" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#a7f3d0">4 GPUs tested &#183; T4 &#183; RTX &#183; L4 &#183; A100</text>
 
   <!-- pip install pill -->
   <rect x="40" y="214" width="216" height="26" rx="13" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>

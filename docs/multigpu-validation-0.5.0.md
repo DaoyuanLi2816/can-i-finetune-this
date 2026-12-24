@@ -2,6 +2,8 @@
 
 `canifinetune` 0.5.0 extends empirical coverage from a single native Windows RTX 4080 to **four NVIDIA GPUs across three architectures, two operating systems, both `fp16` and `bf16`, and a 5.4× VRAM span (14.6 GiB to 79.3 GiB)**.
 
+![0.5.0 multi-GPU calibration chart: cross-GPU MAPE drops from 31.20% to 6.37% across RTX 4080, Tesla T4, NVIDIA L4, and A100-80GB](assets/multigpu-mape-0.5.0.svg)
+
 All 38 new Colab runs executed in isolated subprocesses using `canifinetune.bench.runner.run_bench` (load + first optimizer-state allocation + 2–3 bounded optimizer updates on synthetic full-length tokens, SDPA attention, stock all-token loss). Each record is preserved verbatim under [`benchmarks/multigpu-0.5.0/`](https://github.com/DaoyuanLi2816/can-i-finetune-this/tree/main/benchmarks/multigpu-0.5.0) alongside the machine-readable paired comparison in [`analysis/summary.json`](https://github.com/DaoyuanLi2816/can-i-finetune-this/blob/main/benchmarks/multigpu-0.5.0/analysis/summary.json).
 
 > **Honest evidence boundary.** The workload-scaled CUDA overhead change in `0.5.0` was designed after inspecting these T4, L4, and A100-80GB observations alongside the existing RTX 4080 baselines. The `0.4.0` vs `0.5.0` numbers below therefore demonstrate retrospective cross-GPU fit consistency across 42 cases (38 successes + 4 OOM boundaries), not a blind prospective validation on unseen hardware.

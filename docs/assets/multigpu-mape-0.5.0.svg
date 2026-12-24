@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="canifinetune 0.5.0 multi-GPU calibration: MAPE drops from 31.20% to 6.37% across RTX 4080, Tesla T4, NVIDIA L4, and A100-80GB">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="bar05" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="bar04" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="920" height="420" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="918" height="418" rx="15" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="32" y="40" font-size="11.5" font-weight="700" letter-spacing="1.1" fill="#34d399">EMPIRICAL MULTI-GPU CALIBRATION · 4 GPUS · 42 CASES (38 RUNS + 4 OOM BOUNDARIES)</text>
+    <text x="32" y="68" font-size="22" font-weight="800" fill="#f8fafc">Workload-Scaled Overhead Cuts Cross-GPU MAPE by 4.9×</text>
+    <text x="32" y="90" font-size="12.5" fill="#94a3b8">Mean Absolute Percentage Error on peak reserved VRAM (0.5B–14B · LoRA / QLoRA / Full · retrospective fit)</text>
+  </g>
+
+  <!-- Legend -->
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">
+    <rect x="32" y="108" width="14" height="10" rx="2" fill="url(#bar04)"/>
+    <text x="52" y="117" fill="#cbd5e1">0.4.0 (flat 8% GPU VRAM)</text>
+    <rect x="230" y="108" width="14" height="10" rx="2" fill="url(#bar05)"/>
+    <text x="250" y="117" fill="#ecfdf5" font-weight="600">0.5.0 (0.25 GiB + min(10% working set, 2.0 GiB))</text>
+  </g>
+
+  <!-- Vertical grid lines (chart x: 220 to 620 => 400px = 50% MAPE => 8px per 1%) -->
+  <g stroke="#1e293b" stroke-width="1" stroke-dasharray="3,4">
+    <line x1="220" y1="138" x2="220" y2="352"/>
+    <line x1="300" y1="138" x2="300" y2="352"/>
+    <line x1="380" y1="138" x2="380" y2="352"/>
+    <line x1="460" y1="138" x2="460" y2="352"/>
+    <line x1="540" y1="138" x2="540" y2="352"/>
+    <line x1="620" y1="138" x2="620" y2="352"/>
+  </g>
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b" text-anchor="middle">
+    <text x="220" y="370">0%</text>
+    <text x="300" y="370">10%</text>
+    <text x="380" y="370">20%</text>
+    <text x="460" y="370">30%</text>
+    <text x="540" y="370">40%</text>
+    <text x="620" y="370">50%</text>
+  </g>
+
+  <!-- Rows: 5 rows spaced 42px apart, starting y=144 -->
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <!-- Row 1: RTX 4080 (46.23% -> 5.76%) -->
+    <text x="32" y="159" font-size="13" font-weight="700" fill="#f1f5f9">RTX 4080 (16 GiB)</text>
+    <text x="32" y="174" font-size="11" fill="#94a3b8">Win · bf16 · 4 runs</text>
+    <rect x="220" y="145" width="369.8" height="12" rx="3" fill="url(#bar04)"/>
+    <text x="596" y="155" font-size="11.5" fill="#94a3b8">46.23%</text>
+    <rect x="220" y="161" width="46.1" height="14" rx="3" fill="url(#bar05)"/>
+    <text x="273" y="172" font-size="12" font-weight="700" fill="#6ee7b7">5.76%</text>
+
+    <!-- Row 2: Tesla T4 (18.70% -> 6.17%) -->
+    <text x="32" y="201" font-size="13" font-weight="700" fill="#f1f5f9">Tesla T4 (14.6 GiB)</text>
+    <text x="32" y="216" font-size="11" fill="#94a3b8">Linux · fp16 · 11 + 1 OOM</text>
+    <rect x="220" y="187" width="149.6" height="12" rx="3" fill="url(#bar04)"/>
+    <text x="376" y="197" font-size="11.5" fill="#94a3b8">18.70%</text>
+    <rect x="220" y="203" width="49.4" height="14" rx="3" fill="url(#bar05)"/>
+    <text x="276" y="214" font-size="12" font-weight="700" fill="#6ee7b7">6.17%</text>
+
+    <!-- Row 3: NVIDIA L4 (19.83% -> 7.37%) -->
+    <text x="32" y="243" font-size="13" font-weight="700" fill="#f1f5f9">NVIDIA L4 (22.0 GiB)</text>
+    <text x="32" y="258" font-size="11" fill="#94a3b8">Linux · bf16 · 11 + 2 OOM</text>
+    <rect x="220" y="229" width="158.6" height="12" rx="3" fill="url(#bar04)"/>
+    <text x="385" y="239" font-size="11.5" fill="#94a3b8">19.83%</text>
+    <rect x="220" y="245" width="59.0" height="14" rx="3" fill="url(#bar05)"/>
+    <text x="286" y="256" font-size="12" font-weight="700" fill="#6ee7b7">7.37%</text>
+
+    <!-- Row 4: A100-SXM4-80GB (48.06% -> 5.85%) -->
+    <text x="32" y="285" font-size="13" font-weight="700" fill="#f1f5f9">A100-SXM4 (79.3 GiB)</text>
+    <text x="32" y="300" font-size="11" fill="#94a3b8">Linux · bf16 · 12 + 1 OOM</text>
+    <rect x="220" y="271" width="384.5" height="12" rx="3" fill="url(#bar04)"/>
+    <text x="611" y="281" font-size="11.5" fill="#94a3b8">48.06%</text>
+    <rect x="220" y="287" width="46.8" height="14" rx="3" fill="url(#bar05)"/>
+    <text x="274" y="298" font-size="12" font-weight="700" fill="#6ee7b7">5.85%</text>
+
+    <!-- Divider -->
+    <line x1="32" y1="312" x2="652" y2="312" stroke="#334155" stroke-width="1"/>
+
+    <!-- Row 5: Combined All 4 GPUs (31.20% -> 6.37%) -->
+    <text x="32" y="331" font-size="13.5" font-weight="800" fill="#ffffff">All 4 GPUs Combined</text>
+    <text x="32" y="346" font-size="11" fill="#34d399">38 successes + 4 OOMs</text>
+    <rect x="220" y="319" width="249.6" height="12" rx="3" fill="url(#bar04)"/>
+    <text x="476" y="329" font-size="11.5" font-weight="600" fill="#cbd5e1">31.20%</text>
+    <rect x="220" y="335" width="51.0" height="14" rx="3" fill="url(#bar05)"/>
+    <text x="278" y="346" font-size="12.5" font-weight="800" fill="#34d399">6.37%  (−24.8 pp)</text>
+  </g>
+
+  <!-- Right summary cards -->
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="676" y="138" width="212" height="72" rx="10" fill="#0f2922" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="692" y="160" font-size="11" font-weight="700" fill="#6ee7b7">A100-80GB WORST ERROR</text>
+    <text x="692" y="185" font-size="19" font-weight="800" fill="#ffffff">+253.3% → +9.7%</text>
+    <text x="692" y="201" font-size="10.5" fill="#a7f3d0">Qwen2.5-0.5B LoRA (same 2.37 GiB)</text>
+
+    <rect x="676" y="222" width="212" height="66" rx="10" fill="#172554" fill-opacity="0.55" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="692" y="244" font-size="11" font-weight="700" fill="#7dd3fc">BINARY FEASIBILITY</text>
+    <text x="692" y="268" font-size="18" font-weight="800" fill="#ffffff">0/36 FP · 0/4 FN</text>
+    <text x="692" y="281" font-size="10.5" fill="#bae6fd">Zero false feasible or false OOM</text>
+
+    <rect x="676" y="300" width="212" height="66" rx="10" fill="#1e293b" stroke="#475569" stroke-opacity="0.6"/>
+    <text x="692" y="322" font-size="11" font-weight="700" fill="#cbd5e1">0.5.0 ERROR SPAN</text>
+    <text x="692" y="346" font-size="18" font-weight="800" fill="#ffffff">−9.2% to +14.3%</text>
+    <text x="692" y="359" font-size="10.5" fill="#94a3b8">Median signed error: +3.62%</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="32" y="400" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Source: benchmarks/multigpu-0.5.0/analysis/summary.json · isolated subprocesses · SDPA + stock loss · retrospective calibration</text>
+</svg>

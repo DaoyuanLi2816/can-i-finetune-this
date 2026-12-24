@@ -16,8 +16,8 @@
 | Recommended | 2.15.0 | 5.26.0 | 0.22.0 | 1.16.0 | 0.50.2 |
 | Colab measured (`0.5.0`) | 2.14.1+cu130 | 5.24.1 | 0.22.0 | 1.16.0 | 0.51.0 |
 
-Choose the CPU or CUDA Torch 2.6.0 wheel separately. Use the
-[constraints](https://github.com/DaoyuanLi2816/can-i-finetune-this/tree/v0.4.1/constraints)
+Choose the CPU or CUDA Torch wheel separately. Use the
+[constraints](https://github.com/DaoyuanLi2816/can-i-finetune-this/tree/v0.5.0/constraints)
 and [platform quickstart](quickstart.md). Core and train dependencies are separate;
 TRL/datasets are not required. Dependency ranges accept these qualified stacks,
 not arbitrary future major versions.
@@ -37,9 +37,10 @@ is qualified. Int8/fp4 accuracy and long training are not established here.
    response supervision after the causal shift; records are not silently dropped.
 4. Use an unquantized base and request quantization explicitly. Remote code,
    distributed execution and automatic gated-model approval are unsupported.
-5. Recreate incompatible old calibration caches. The 0.4.1 presentation patch
-   keeps **estimator version 0.4.0**: it changes package/documentation version,
-   not the formulas or the identity of historical measurement versions.
+5. Recreate incompatible old calibration caches. `0.5.0` replaces the flat 8%-of-VRAM
+   overhead term with workload-scaled overhead (`0.25 GiB + min(0.10 * working_set, 2.0 GiB)`),
+   reducing cross-GPU MAPE from 31.20% to 6.37% across T4, RTX 4080, L4, and A100-80GB while
+   preserving historical 0.4.0 measurement records unchanged.
 
 Full training in FP16 is rejected; CPU needs fp32. Saved models/adapters are
 inference artifacts, not complete optimizer/data-position/RNG resume checkpoints.

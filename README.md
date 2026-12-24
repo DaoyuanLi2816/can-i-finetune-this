@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.4.1/docs/banner.svg" alt="canifinetune — Can I fine-tune this LLM on my GPU? Estimate a memory budget, measure local training, and generate a runnable recipe." width="880">
+  <img src="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.5.0/docs/banner.svg" alt="canifinetune — Can I fine-tune this LLM on my GPU? Estimate a memory budget, measure local training, and generate a runnable recipe." width="880">
 </p>
 
 <p align="center">
@@ -46,7 +46,7 @@ Choose a model, training settings and total/currently-free memory; inspect the
 breakdown and copy matching CLI commands. It uses the same Python estimator.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.4.1/docs/demo-desktop.jpg" alt="Local preflight demo: model/configuration form, 8.42 GiB memory breakdown and matching commands" width="880">
+  <img src="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.5.0/docs/demo-desktop.jpg" alt="Local preflight demo: model/configuration form, 8.024 GiB memory breakdown and matching commands" width="880">
 </p>
 
 ## Choose your path
@@ -61,8 +61,8 @@ breakdown and copy matching CLI commands. It uses the same Python estimator.
 ## How it works
 
 <picture>
-  <source media="(max-width: 760px)" srcset="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.4.1/docs/assets/architecture-mobile.svg">
-  <img src="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.4.1/docs/assets/architecture.svg" alt="Model metadata, GPU memory and one shared configuration feed the estimator and recommender; installed recipes and benchmarks load weights, record execution and produce reviewable evidence." width="1000">
+  <source media="(max-width: 760px)" srcset="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.5.0/docs/assets/architecture-mobile.svg">
+  <img src="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.5.0/docs/assets/architecture.svg" alt="Model metadata, GPU memory and one shared configuration feed the estimator and recommender; installed recipes and benchmarks load weights, record execution and produce reviewable evidence." width="1000">
 </picture>
 
 One configuration contract connects the plan to execution. The estimate accounts
@@ -84,6 +84,10 @@ Benchmarks cover loading, first optimizer-state allocation and the bounded updat
 [Training/data contract](https://daoyuanli2816.github.io/can-i-finetune-this/training/)
 
 ## What has been measured
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/DaoyuanLi2816/can-i-finetune-this/v0.5.0/docs/assets/multigpu-mape-0.5.0.svg" alt="0.5.0 multi-GPU calibration chart: cross-GPU MAPE drops from 31.20% to 6.37% across RTX 4080, Tesla T4, NVIDIA L4, and A100-80GB with zero false feasible or false infeasible verdicts" width="920">
+</p>
 
 Empirical benchmarks now cover **four NVIDIA GPUs across 14.6 GiB to 79.3 GiB**
 (native Windows RTX 4080 plus Linux Colab **Tesla T4** `fp16`, **NVIDIA L4** `bf16`,
@@ -145,6 +149,6 @@ python scripts/check_generated.py
 [Contributing](https://github.com/DaoyuanLi2816/can-i-finetune-this/blob/main/CONTRIBUTING.md) ·
 [Changelog](https://github.com/DaoyuanLi2816/can-i-finetune-this/blob/main/CHANGELOG.md) ·
 [Release process](https://daoyuanli2816.github.io/can-i-finetune-this/releasing/) ·
-[License](https://github.com/DaoyuanLi2816/can-i-finetune-this/blob/v0.4.1/LICENSE)
+[License](https://github.com/DaoyuanLi2816/can-i-finetune-this/blob/v0.5.0/LICENSE)
 
 MIT. Maintainer: Daoyuan Li.
