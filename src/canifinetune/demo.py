@@ -15,9 +15,10 @@ from .estimator.model_metadata import KNOWN_MODELS
 class DemoInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     model_id: str
+    task: str = "sft"
     method: str = "qlora"
-    gpu_vram_gb: float = Field(16, gt=0, le=96)
-    available_vram_gb: float | None = Field(None, gt=0, le=96)
+    gpu_vram_gb: float = Field(16, gt=0, le=192)
+    available_vram_gb: float | None = Field(None, gt=0, le=192)
     seq_len: int = Field(2048, ge=2, le=8192)
     micro_batch_size: int = Field(1, ge=1, le=8)
     lora_rank: int = Field(16, ge=1, le=128)
@@ -25,6 +26,8 @@ class DemoInput(BaseModel):
     base_dtype: str = "bf16"
     gradient_checkpointing: bool = True
     attention_implementation: str = "sdpa"
+    loss_backend: str = "stock"
+    grpo_group_size: int = Field(4, ge=2, le=64)
 
 
 def demo_estimate(payload):
@@ -59,6 +62,12 @@ def demo_estimate(payload):
         config.attention_implementation,
         "--offline",
     ]
+    if config.task != "sft":
+        parts.extend(["--task", config.task])
+    if config.task == "grpo":
+        parts.extend(["--grpo-group-size", str(config.grpo_group_size)])
+    if config.loss_backend != "stock":
+        parts.extend(["--loss-backend", config.loss_backend])
     parts.append(
         "--gradient-checkpointing"
         if config.gradient_checkpointing
@@ -67,17 +76,41 @@ def demo_estimate(payload):
     if config.available_vram_gb is not None:
         parts.extend(["--available-vram-gb", str(config.available_vram_gb)])
     result["command"] = " ".join(parts)
-    result["recipe_command"] = (
-        result["command"]
-        .replace("canifinetune estimate", "canifinetune recipe")
-        .replace(" --offline", "")
-        + " --output my-recipe"
-    )
-    # recipe shows a budget planning estimate using total memory. Free-memory
-    # input is a time-local decision and is not persisted into future training.
-    if config.available_vram_gb is not None:
-        result["recipe_command"] = result["recipe_command"].replace(
-            f" --available-vram-gb {config.available_vram_gb}", ""
+    if config.task == "sft":
+        recipe_parts = [
+            "canifinetune recipe",
+            "--model",
+            config.model_id,
+            "--method",
+            config.method,
+            "--gpu-vram-gb",
+            str(config.gpu_vram_gb),
+            "--seq-len",
+            str(config.seq_len),
+            "--micro-batch-size",
+            str(config.micro_batch_size),
+            "--lora-rank",
+            str(config.lora_rank),
+            "--optimizer",
+            config.optimizer,
+            "--base-dtype",
+            config.base_dtype,
+            "--attn",
+            config.attention_implementation,
+        ]
+        if config.loss_backend == "liger":
+            recipe_parts.append("--liger")
+        recipe_parts.append(
+            "--gradient-checkpointing"
+            if config.gradient_checkpointing
+            else "--no-gradient-checkpointing"
+        )
+        recipe_parts.extend(["--output", "my-recipe"])
+        result["recipe_command"] = " ".join(recipe_parts)
+    else:
+        result["recipe_command"] = (
+            f"# Generated recipes cover SFT; use your {config.task.upper()} trainer "
+            f"(e.g. TRL DPOTrainer or mini-verl) with the budget above."
         )
     return result
 

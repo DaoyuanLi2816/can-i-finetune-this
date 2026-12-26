@@ -1,0 +1,286 @@
+{
+  "total_cases": 40,
+  "total_elapsed_s": 1454.6,
+  "cases": [
+    {
+      "case_name": "qwen25-1.5b_lora_s2048_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 37.6
+    },
+    {
+      "case_name": "qwen25-1.5b_lora_s2048_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 6.3
+    },
+    {
+      "case_name": "qwen25-1.5b_lora_s4096_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 5.7
+    },
+    {
+      "case_name": "qwen25-1.5b_lora_s4096_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 5.9
+    },
+    {
+      "case_name": "qwen25-1.5b_qlora_s4096_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 6.2
+    },
+    {
+      "case_name": "qwen25-1.5b_qlora_s4096_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.1
+    },
+    {
+      "case_name": "qwen25-7b_lora_s2048_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 55.4
+    },
+    {
+      "case_name": "qwen25-7b_lora_s2048_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.7
+    },
+    {
+      "case_name": "qwen25-7b_lora_s4096_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.4
+    },
+    {
+      "case_name": "qwen25-7b_lora_s4096_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.4
+    },
+    {
+      "case_name": "qwen25-7b_qlora_s4096_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 8.0
+    },
+    {
+      "case_name": "qwen25-7b_qlora_s4096_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 8.6
+    },
+    {
+      "case_name": "qwen3-8b_lora_s2048_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 61.5
+    },
+    {
+      "case_name": "qwen3-8b_lora_s2048_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 9.3
+    },
+    {
+      "case_name": "qwen25-14b_qlora_s4096_stock",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 103.3
+    },
+    {
+      "case_name": "qwen25-14b_qlora_s4096_liger",
+      "cohort": "liger",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 12.1
+    },
+    {
+      "case_name": "dpo_qwen25-1.5b_lora_s1024_sharedref",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 5.6
+    },
+    {
+      "case_name": "dpo_qwen25-1.5b_lora_s2048_sharedref",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 5.7
+    },
+    {
+      "case_name": "dpo_qwen25-1.5b_full_s1024_sepref",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 4.9
+    },
+    {
+      "case_name": "dpo_qwen25-7b_lora_s1024_sharedref",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.0
+    },
+    {
+      "case_name": "dpo_qwen25-7b_lora_s2048_sharedref",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.7
+    },
+    {
+      "case_name": "dpo_qwen25-7b_qlora_s2048_sharedref",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 8.3
+    },
+    {
+      "case_name": "grpo_qwen25-1.5b_lora_p256_c512_g4_stocklp",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 23.5
+    },
+    {
+      "case_name": "grpo_qwen25-1.5b_lora_p256_c512_g4_chunked",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 23.4
+    },
+    {
+      "case_name": "grpo_qwen25-1.5b_lora_p256_c512_g8_chunked",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 24.5
+    },
+    {
+      "case_name": "grpo_qwen25-7b_lora_p256_c512_g4_chunked",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 26.3
+    },
+    {
+      "case_name": "grpo_qwen25-7b_lora_p256_c512_g8_chunked",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 28.3
+    },
+    {
+      "case_name": "grpo_qwen25-7b_qlora_p256_c512_g8_chunked",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 37.4
+    },
+    {
+      "case_name": "grpo_qwen25-14b_qlora_p256_c512_g4_chunked",
+      "cohort": "post_training",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 55.7
+    },
+    {
+      "case_name": "olmoe-1b-7b_lora_s1024",
+      "cohort": "moe",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 53.3
+    },
+    {
+      "case_name": "olmoe-1b-7b_lora_s2048",
+      "cohort": "moe",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.7
+    },
+    {
+      "case_name": "olmoe-1b-7b_qlora_s2048",
+      "cohort": "moe",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 7.3
+    },
+    {
+      "case_name": "olmoe-1b-7b_full_s1024",
+      "cohort": "moe",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 6.7
+    },
+    {
+      "case_name": "qwen3-30b-a3b_qlora_s1024",
+      "cohort": "moe",
+      "rc": 0,
+      "status": "oom",
+      "elapsed_s": 279.2
+    },
+    {
+      "case_name": "qwen3-30b-a3b_qlora_s2048",
+      "cohort": "moe",
+      "rc": 0,
+      "status": "oom",
+      "elapsed_s": 14.8
+    },
+    {
+      "case_name": "qwen3-30b-a3b_lora_s1024",
+      "cohort": "moe",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 27.0
+    },
+    {
+      "case_name": "qwen25-32b_qlora_s1024_stock",
+      "cohort": "scale_32b",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 380.5
+    },
+    {
+      "case_name": "qwen25-32b_qlora_s2048_stock",
+      "cohort": "scale_32b",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 41.9
+    },
+    {
+      "case_name": "qwen25-32b_qlora_s2048_liger",
+      "cohort": "scale_32b",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 15.6
+    },
+    {
+      "case_name": "qwen25-32b_lora_s1024_boundary",
+      "cohort": "scale_32b",
+      "rc": 0,
+      "status": "success",
+      "elapsed_s": 12.8
+    }
+  ]
+}

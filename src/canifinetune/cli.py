@@ -44,7 +44,7 @@ class UserErrorGroup(TyperGroup):
 app = typer.Typer(
     cls=UserErrorGroup,
     name="canifinetune",
-    help="Estimate, benchmark, and generate fine-tuning recipes for LLMs on consumer GPUs.",
+    help="Estimate, benchmark, and generate single-GPU SFT/DPO/GRPO recipes for dense & MoE LLMs.",
     no_args_is_help=True,
     add_completion=False,
     rich_markup_mode=None,
@@ -150,8 +150,19 @@ def cmd_estimate(
     gpu_vram_gb: float = typer.Option(
         ..., "--gpu-vram-gb", min=0.001, help="GPU VRAM in GiB (e.g. 16 for an RTX 4080)."
     ),
+    task: str = typer.Option("sft", "--task", help="sft | dpo | grpo"),
     method: str = typer.Option("qlora", "--method", help="full | lora | qlora"),
     seq_len: int = typer.Option(2048, "--seq-len", min=1),
+    prompt_len: int | None = typer.Option(None, "--prompt-len", min=1, help="GRPO prompt length."),
+    completion_len: int | None = typer.Option(
+        None, "--completion-len", min=1, help="GRPO completion length."
+    ),
+    grpo_group_size: int = typer.Option(
+        4, "--grpo-group-size", min=2, max=64, help="GRPO completions per prompt (G)."
+    ),
+    dpo_reference_mode: str = typer.Option(
+        "auto", "--dpo-ref-mode", help="DPO reference mode: auto | shared | separate"
+    ),
     micro_batch_size: int = typer.Option(1, "--micro-batch-size", min=1),
     lora_rank: int = typer.Option(16, "--lora-rank", min=1),
     lora_target_scope: str = typer.Option(
@@ -172,7 +183,7 @@ def cmd_estimate(
     available_vram_gb: float | None = typer.Option(None, "--available-vram-gb", min=0.001),
     offline: bool = typer.Option(False, "--offline"),
     revision: str = typer.Option("main", "--revision"),
-    loss_backend: str = typer.Option("stock", "--loss-backend"),
+    loss_backend: str = typer.Option("stock", "--loss-backend", help="stock | liger | chunked"),
     json_out: bool = typer.Option(False, "--json"),
 ) -> None:
     """Static memory + feasibility estimate."""
@@ -194,6 +205,7 @@ def cmd_estimate(
 
     req = EstimateRequest(
         model_id=model,
+        task=task,
         available_vram_gb=available_vram_gb,
         use_network=not offline,
         local_files_only=offline,
@@ -202,6 +214,10 @@ def cmd_estimate(
         method=method,
         gpu_vram_gb=gpu_vram_gb,
         seq_len=seq_len,
+        prompt_len=prompt_len,
+        completion_len=completion_len,
+        grpo_group_size=grpo_group_size,
+        dpo_reference_mode=dpo_reference_mode,
         micro_batch_size=micro_batch_size,
         lora_rank=lora_rank,
         lora_target_scope=lora_target_scope,
@@ -241,12 +257,16 @@ def _print_estimate(est) -> None:
     table.add_column("Component", style="bold")
     table.add_column("Value", justify="right")
     table.add_row("static model", f"{mem.static_model_gb:.3f}")
+    if mem.reference_model_gb > 0:
+        table.add_row("reference model", f"{mem.reference_model_gb:.3f}")
     table.add_row("quantization overhead", f"{mem.quantization_overhead_gb:.3f}")
     table.add_row("trainable params", f"{mem.trainable_params_mb:.1f} million")
     table.add_row("gradients", f"{mem.gradients_gb:.3f}")
     table.add_row("optimizer states", f"{mem.optimizer_gb:.3f}")
     table.add_row("activations", f"{mem.activations_gb:.3f}")
     table.add_row("logits / loss", f"{mem.logits_gb:.3f}")
+    if mem.kv_cache_gb > 0:
+        table.add_row("rollout KV cache", f"{mem.kv_cache_gb:.3f}")
     table.add_row("CUDA / fragmentation", f"{mem.cuda_overhead_gb:.3f}")
     table.add_row("safety margin", f"{mem.safety_margin_gb:.3f}")
     table.add_row("[bold]total[/bold]", f"[bold]{mem.total_estimated_gb:.3f}[/bold]")
@@ -510,7 +530,7 @@ def cmd_recipe(
     use_liger_kernel: bool = typer.Option(
         False,
         "--liger/--no-liger",
-        help="Experimental Liger kernels in Transformers; stock memory proxy remains.",
+        help="Use Liger fused kernels in Transformers (calibrated memory estimate on Qwen2/Qwen3/Llama).",
     ),
     loss_mode: str = typer.Option(
         "all",

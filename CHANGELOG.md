@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.6.0
+
+- Add **40 isolated-subprocess CUDA measurements** on **NVIDIA RTX PRO 6000
+  Blackwell Server Edition** (`sm_120`, `95.59 GiB`, `benchmarks/v0.6.0-blackwell/`),
+  bringing total empirical coverage to **82 cases (76 ok + 6 OOM) across 5 NVIDIA
+  GPUs** (RTX 4080, Tesla T4, NVIDIA L4, A100-SXM4-80GB, and RTX PRO 6000
+  Blackwell 96GB) at **6.04% combined MAPE** (`0/76` false feasible, `0/6` false
+  infeasible; `5.72%` MAPE on the 38 new Blackwell cases).
+- **Fused-3D MoE QLoRA modeling & warning**: parse `moe_intermediate_size`
+  separately from dense `intermediate_size`, add `OLMoE-1B-7B` and `Qwen3-30B-A3B`
+  to the offline catalog, and model the empirically discovered `transformers >= 5.0`
+  fused-3D MoE QLoRA trap (where `bitsandbytes` skips 3D `nn.Parameter` experts
+  and `prepare_model_for_kbit_training()` upcasts them to FP32, causing `OLMoE-1B-7B`
+  QLoRA to use `29.96 GiB` vs `15.21 GiB` for BF16 LoRA and `Qwen3-30B-A3B` QLoRA
+  to OOM at load even on 96 GiB). `suggest_degradations()` now recommends switching
+  fused-3D MoEs from QLoRA to BF16 LoRA first.
+- **Calibrated Liger Kernel (`--loss-backend liger`) & chunked CE (`--loss-backend chunked`)**:
+  empirically verified across 9 matched Stock vs Liger pairs (`1.5B–32B`, `seq 2K–4K`),
+  saving `5.0–10.44 GiB` (`12.9–13.6 B/token/vocab` allocated, up to `4.04x` lower peak
+  reserved VRAM on 1.5B QLoRA 4K). Upgraded calibrated Qwen2/Qwen3 Liger confidence
+  to `medium` and added Liger as a high-impact degradation step for large-vocab models.
+- **Post-training VRAM estimation (`--task dpo` and `--task grpo`)**: model DPO
+  chosen+rejected paired batches (shared PEFT base vs separate frozen full-FT reference,
+  surfaced as `reference_model_gb`) and GRPO batched rollout KV cache (`kv_cache_gb`,
+  `--prompt-len`, `--completion-len`, `--grpo-group-size`) + chunked/stock log-prob
+  updates (`5.77%` MAPE across 13 Blackwell DPO/GRPO cases).
+- **32B dense scale**: add `Qwen/Qwen2.5-32B-Instruct`, `Qwen/Qwen3-4B`, and
+  `Qwen/Qwen3-14B` to `KNOWN_MODELS` (`1.79%` MAPE across 4 32B Blackwell cases).
+- Expose `Task` (`SFT / DPO / GRPO`) and `Loss backend` (`stock / liger / chunked`)
+  controls and up to `192 GiB` VRAM in the interactive `canifinetune demo` UI.
+
 ## 0.5.0
 
 - Add 38 isolated-subprocess Linux CUDA measurements across **Tesla T4** (`14.56 GiB`,

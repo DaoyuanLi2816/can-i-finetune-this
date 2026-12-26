@@ -75,15 +75,35 @@ def test_free_budget_does_not_change_overhead_or_repeat_safety():
     assert free.feasible == "no" and full.feasible == "yes"
 
 
-def test_liger_has_explicit_unvalidated_memory_proxy():
-    result = estimate(
+def test_liger_calibrated_qwen_shrinks_logits_and_uncalibrated_family_stays_low():
+    stock = estimate(
         EstimateRequest(
-            model_id="Qwen/Qwen2.5-0.5B-Instruct", gpu_vram_gb=16, use_liger_kernel=True
+            model_id="Qwen/Qwen2.5-1.5B-Instruct", gpu_vram_gb=16, seq_len=4096, use_network=False
         )
     )
-    assert result.confidence == "low"
-    assert result.planned_configuration["loss_backend"] == "liger"
-    assert any("proxy" in warning for warning in result.warnings)
+    liger = estimate(
+        EstimateRequest(
+            model_id="Qwen/Qwen2.5-1.5B-Instruct",
+            gpu_vram_gb=16,
+            seq_len=4096,
+            use_liger_kernel=True,
+            use_network=False,
+        )
+    )
+    assert liger.confidence == "medium"
+    assert liger.planned_configuration["loss_backend"] == "liger"
+    assert liger.memory.logits_gb < stock.memory.logits_gb * 0.1
+
+    uncalibrated = estimate(
+        EstimateRequest(
+            model_id="mistralai/Mistral-7B-v0.1",
+            gpu_vram_gb=24,
+            use_liger_kernel=True,
+            use_network=False,
+        )
+    )
+    assert uncalibrated.confidence == "low"
+    assert any("uncalibrated" in warning for warning in uncalibrated.warnings)
 
 
 def test_secondary_cuda_device_is_rejected_before_loading(monkeypatch):

@@ -45,18 +45,61 @@ class ArchHints:
     # (Llama 3, Mistral, Qwen2.5-7B, ...) pay for the embedding matrix twice.
     tie_word_embeddings: bool = True
     # Mixture-of-experts metadata. Dense models use one expert, so these
-    # defaults preserve the pre-0.3 behavior.
+    # defaults preserve the pre-0.3 behavior. ``moe_intermediate_size`` captures
+    # per-routed-expert FFN width when config.json separates it from dense
+    # ``intermediate_size`` (e.g., Qwen3-30B-A3B: 768 vs 6144).
     num_local_experts: int = 1
     num_experts_per_tok: int = 1
+    moe_intermediate_size: int | None = None
 
 
 # Families whose MLP is a classic 2-matmul block (fc1 -> act -> fc2) rather
 # than the 3-matmul SwiGLU (gate/up/down) used by llama-likes.
 CLASSIC_MLP_FAMILIES = {"gpt2", "phi", "opt", "bloom", "gpt_neox", "falcon"}
 
+# MoE model families whose routed expert weights are stored as fused 3D
+# nn.Parameter tensors in transformers >= 5.0 (rather than nn.Linear). Because
+# bitsandbytes only quantizes nn.Linear layers, these expert tensors stay
+# unquantized under QLoRA and are upcast to fp32 by PEFT's
+# prepare_model_for_kbit_training() (measured on OLMoE-1B-7B and Qwen3-30B-A3B).
+FUSED_MOE_FAMILIES = {
+    "olmoe",
+    "qwen3_moe",
+    "qwen2_moe",
+    "mixtral",
+    "deepseek_v2",
+    "deepseek_v3",
+}
+
 
 def _is_swiglu(family: str) -> bool:
     return (family or "").lower() not in CLASSIC_MLP_FAMILIES
+
+
+def effective_mlp_intermediate_size(arch: ArchHints) -> int:
+    """Return per-expert FFN width for MoE models or standard intermediate_size."""
+    if arch.num_local_experts > 1 and arch.moe_intermediate_size:
+        return arch.moe_intermediate_size
+    return arch.intermediate_size
+
+
+def moe_unquantized_expert_params(arch: ArchHints, family: str, num_params: int) -> int:
+    """Fused 3D nn.Parameter MoE expert weights skipped by bitsandbytes 4-bit."""
+    if arch.num_local_experts <= 1 or (family or "").lower() not in FUSED_MOE_FAMILIES:
+        return 0
+    h = arch.hidden_size
+    ff = effective_mlp_intermediate_size(arch)
+    ffn_matmuls = 2 if not _is_swiglu(family) else 3
+    expert_params = arch.num_hidden_layers * arch.num_local_experts * ffn_matmuls * h * ff
+    return min(max(0, num_params - embedding_params(arch)), expert_params)
+
+
+def unquantized_params(arch: ArchHints, *, family: str = "", num_params: int | None = None) -> int:
+    """Total parameters kept at full precision (fp32 under k-bit prep)."""
+    emb = embedding_params(arch)
+    if num_params is None:
+        return emb
+    return min(num_params, emb + moe_unquantized_expert_params(arch, family, num_params))
 
 
 # ---------------------------------------------------------------------------
@@ -80,12 +123,14 @@ def weights_bytes(
     quantization: str | None,
     arch: ArchHints | None = None,
     kbit_upcast_fp32: bool = True,
+    family: str = "",
 ) -> float:
     """Bytes used to store the *base* model weights at rest.
 
     ``quantization`` overrides ``base_dtype`` when set. For 4/8-bit schemes,
     only the transformer Linear layers are actually quantized by bitsandbytes;
-    embeddings / lm_head / norms stay in full precision — and PEFT's
+    embeddings / lm_head / norms (and fused 3D nn.Parameter MoE experts in
+    transformers >= 5.0) stay in full precision — and PEFT's
     ``prepare_model_for_kbit_training`` upcasts them to fp32
     (``kbit_upcast_fp32``). When ``arch`` is unknown we fall back to the old
     all-params-quantized lower bound.
@@ -95,7 +140,7 @@ def weights_bytes(
         bytes_per_param = dtype_bytes(_quant_storage_dtype(q))
         if arch is None:
             return num_params * bytes_per_param
-        full_precision = min(num_params, embedding_params(arch))
+        full_precision = unquantized_params(arch, family=family, num_params=num_params)
         linear = max(0, num_params - full_precision)
         fp_bytes = 4.0 if kbit_upcast_fp32 else dtype_bytes(base_dtype)
         return linear * bytes_per_param + full_precision * fp_bytes
@@ -119,7 +164,8 @@ def dequant_workspace_bytes(*, arch: ArchHints, quantization: str | None) -> flo
     """
     if not quantization or quantization.lower() in {"none", "fp16", "bf16", "fp32"}:
         return 0.0
-    return 2.0 * arch.hidden_size * arch.intermediate_size * 2.0
+    ff = effective_mlp_intermediate_size(arch)
+    return 2.0 * arch.hidden_size * ff * 2.0
 
 
 # ---------------------------------------------------------------------------
@@ -212,6 +258,19 @@ TARGET_MODULES_BY_FAMILY: dict[str, dict[str, list[str]]] = {
         "all_linear": ["q_proj", "k_proj", "v_proj", "o_proj", "w1", "w2", "w3"],
         "conservative": ["q_proj", "v_proj"],
     },
+    "olmoe": {
+        "attention": ["q_proj", "k_proj", "v_proj", "o_proj"],
+        "all_linear": [
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+        ],
+        "conservative": ["q_proj", "v_proj"],
+    },
 }
 
 
@@ -231,6 +290,8 @@ def _canonical_target_family(family: str) -> str:
         return "phi"
     if "mixtral" in fam:
         return "mixtral"
+    if "olmoe" in fam:
+        return "olmoe"
     return fam
 
 
@@ -269,7 +330,7 @@ def lora_trainable_params(
     we use ``num_key_value_heads`` to size the K/V projections.
     """
     h = arch.hidden_size
-    ff = arch.intermediate_size
+    ff = effective_mlp_intermediate_size(arch)
     kv_dim = max(
         1,
         (arch.hidden_size // max(1, arch.num_attention_heads)) * arch.num_key_value_heads,
@@ -397,18 +458,22 @@ def per_layer_activation_bytes(
     attention_implementation: str = "sdpa",
     family: str = "llama",
     quantized_base: bool = False,
+    use_liger: bool = False,
 ) -> float:
     """Per-transformer-layer activation bytes (training, mixed precision).
 
     Shaped after the accounting in "Reducing Activation Recomputation in Large
-    Transformer Models" (Korthikanti et al., 2022), with two changes grounded
-    in measurement on the modern HF stack:
+    Transformer Models" (Korthikanti et al., 2022), with changes grounded in
+    measurement on the modern HF stack:
 
       * Fused flash / SDPA attention does not materialize the (b, a, s, s)
         softmax matrix, so that term only applies to ``eager`` attention.
       * SwiGLU MLPs keep ~4.5 intermediate tensors of width
-        ``intermediate_size`` alive, and under QLoRA those intermediates are
-        stored in fp32 (~4 B/scalar) rather than bf16.
+        ``intermediate_size`` (or ``moe_intermediate_size`` for MoE experts)
+        alive, and under QLoRA those intermediates are stored in fp32
+        (~4 B/scalar) rather than bf16.
+      * When Liger Kernel fuses RMSNorm, RoPE, and SwiGLU, transient per-layer
+        intermediates shrink by ~35% during recomputation.
 
     With gradient checkpointing only each block's input is kept; the
     recomputation peak of a single layer is added once by
@@ -417,7 +482,7 @@ def per_layer_activation_bytes(
     s = seq_len
     b = batch_size
     h = arch.hidden_size
-    ff = arch.intermediate_size
+    ff = effective_mlp_intermediate_size(arch)
     a = max(1, arch.num_attention_heads)
 
     act_bytes = dtype_bytes(activation_dtype)
@@ -428,9 +493,14 @@ def per_layer_activation_bytes(
 
     mlp_tensors = MLP_TENSORS_SWIGLU if _is_swiglu(family) else MLP_TENSORS_CLASSIC
     mlp_tensors *= max(1, arch.num_experts_per_tok)
+    if use_liger:
+        attn_scalars = ATTN_SCALARS * 0.65
+        mlp_tensors *= 0.65
+    else:
+        attn_scalars = ATTN_SCALARS
     mlp_scalar_bytes = 4.0 if quantized_base else act_bytes
 
-    layer = s * b * (ATTN_SCALARS * h * act_bytes + mlp_tensors * ff * mlp_scalar_bytes)
+    layer = s * b * (attn_scalars * h * act_bytes + mlp_tensors * ff * mlp_scalar_bytes)
     if attention_implementation.lower() not in {"flash", "flash_attention_2", "sdpa"}:
         # Eager attention materializes the (b, a, s, s) probability matrix
         # for forward and backward.
@@ -448,6 +518,7 @@ def activations_bytes(
     attention_implementation: str = "sdpa",
     family: str = "llama",
     quantized_base: bool = False,
+    use_liger: bool = False,
 ) -> float:
     """Sum activations across the whole transformer stack.
 
@@ -464,6 +535,7 @@ def activations_bytes(
         attention_implementation=attention_implementation,
         family=family,
         quantized_base=quantized_base,
+        use_liger=use_liger,
     )
     total = per_layer * arch.num_hidden_layers
     if use_gradient_checkpointing:
@@ -476,8 +548,29 @@ def activations_bytes(
             attention_implementation=attention_implementation,
             family=family,
             quantized_base=quantized_base,
+            use_liger=use_liger,
         )
     return total
+
+
+def kv_cache_bytes(
+    *,
+    seq_len: int,
+    batch_size: int,
+    arch: ArchHints,
+    dtype: str = "bf16",
+) -> float:
+    """KV-cache memory for batched autoregressive generation (e.g. GRPO rollouts)."""
+    head_dim = arch.hidden_size // max(1, arch.num_attention_heads)
+    return (
+        2.0
+        * arch.num_hidden_layers
+        * arch.num_key_value_heads
+        * head_dim
+        * batch_size
+        * seq_len
+        * dtype_bytes(dtype)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -491,21 +584,31 @@ def logits_loss_bytes(
     batch_size: int,
     vocab_size: int,
     logits_dtype: str = "bf16",
+    loss_backend: str = "stock",
+    task: str = "sft",
 ) -> float:
-    """Peak bytes of the lm_head output and the cross-entropy loss chain.
+    """Peak bytes of the lm_head output and the cross-entropy / log-prob loss chain.
 
-    transformers materializes the full ``(b, s, vocab)`` logits tensor during
-    training and upcasts it to fp32 for the loss; the backward pass allocates
-    an fp32 gradient of the same shape. Measured on Qwen2.5 (vocab 151936)
-    this chain costs ~14 B per token per vocab entry with bf16 logits:
-    logits (2) + fp32 upcast (4) + log-softmax workspace (4) + grad (4).
-
-    For large-vocab models this is the single biggest training buffer —
-    e.g. seq 2048, vocab 152k => ~4.1 GiB — and it is unaffected by gradient
-    checkpointing. (Fused-CE kernels such as Liger remove most of it; we model
-    the stock HF Trainer path.)
+    * ``stock`` (SFT): transformers materializes the full ``(b, s, vocab)``
+      logits tensor and upcasts it to fp32 for cross-entropy + backward grad
+      (~14 B per token per vocab entry with bf16 logits).
+    * ``stock`` (DPO / GRPO): selected-token ``log_softmax`` + gather avoids
+      one cross-entropy workspace copy (~12 B per token per vocab entry).
+    * ``liger``: Liger Kernel ``FusedLinearCrossEntropy`` processes small token
+      chunks in Triton without materializing the full ``(b, s, vocab)`` tensor
+      (empirically saving 12.9-13.6 B/token/vocab across 1.5B-32B Qwen models).
+    * ``chunked``: chunked selected-token cross-entropy (as used by miniVERL
+      RLVR / GRPO) bounds peak logits to a 256-token slice.
     """
-    return seq_len * batch_size * vocab_size * (dtype_bytes(logits_dtype) + 12.0)
+    backend = (loss_backend or "stock").lower()
+    if backend == "liger":
+        chunk_tokens = min(seq_len * batch_size, 64)
+        return chunk_tokens * vocab_size * (dtype_bytes(logits_dtype) + 4.0)
+    if backend == "chunked":
+        chunk_tokens = min(seq_len * batch_size, 256)
+        return chunk_tokens * vocab_size * (dtype_bytes(logits_dtype) + 12.0)
+    extra = 10.0 if (task or "sft").lower() in {"dpo", "grpo"} else 12.0
+    return seq_len * batch_size * vocab_size * (dtype_bytes(logits_dtype) + extra)
 
 
 # ---------------------------------------------------------------------------

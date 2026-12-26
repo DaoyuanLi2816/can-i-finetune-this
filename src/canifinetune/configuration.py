@@ -12,8 +12,13 @@ class TrainingConfig(BaseModel):
 
     model_id: str = Field(min_length=1)
     revision: str = "main"
+    task: Literal["sft", "dpo", "grpo"] = "sft"
     method: Literal["full", "lora", "qlora"] = "qlora"
     seq_len: int = Field(2048, ge=2)
+    prompt_len: int | None = Field(None, ge=1)
+    completion_len: int | None = Field(None, ge=1)
+    grpo_group_size: int = Field(4, ge=2, le=64)
+    dpo_reference_mode: Literal["auto", "shared", "separate"] = "auto"
     micro_batch_size: int = Field(1, gt=0)
     gradient_accumulation_steps: int = Field(1, gt=0)
     base_dtype: Literal["bf16", "fp16", "fp32"] = "bf16"
@@ -29,7 +34,7 @@ class TrainingConfig(BaseModel):
     gradient_checkpointing: bool = True
     attention_implementation: Literal["sdpa", "eager", "flash_attention_2"] = "sdpa"
     training_backend: Literal["transformers"] = "transformers"
-    loss_backend: Literal["stock", "liger"] = "stock"
+    loss_backend: Literal["stock", "liger", "chunked"] = "stock"
     use_liger_kernel: bool = False
     loss_mode: Literal["all", "assistant"] = "all"
     truncation: Literal["error", "right"] = "error"
@@ -53,6 +58,15 @@ class TrainingConfig(BaseModel):
         if self.use_liger_kernel or self.loss_backend == "liger":
             object.__setattr__(self, "loss_backend", "liger")
             object.__setattr__(self, "use_liger_kernel", True)
+        if self.task == "dpo" and self.dpo_reference_mode == "shared" and self.method == "full":
+            raise ValueError(
+                "dpo_reference_mode='shared' requires a PEFT adapter (lora/qlora); "
+                "full fine-tuning requires a separate reference model"
+            )
+        if (self.prompt_len is None) != (self.completion_len is None):
+            raise ValueError(
+                "prompt_len and completion_len must either both be set or both omitted"
+            )
         if self.target_modules is not None and (
             not self.target_modules or any(not t.strip() for t in self.target_modules)
         ):

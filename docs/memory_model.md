@@ -15,12 +15,16 @@ Total estimated VRAM
    + safety margin
 ```
 
-Historical RTX 4080 development measurements informed these coefficients.
+Historical RTX 4080 development measurements informed these coefficients, extended
+in `0.5.0` across four NVIDIA GPUs (T4, RTX 4080, L4, A100-SXM4 80 GB) and in
+`0.6.0` across Liger fused cross-entropy, DPO/GRPO post-training, Mixture-of-Experts
+(`OLMoE`, `Qwen3-MoE`), and 32B dense models on a 96 GB Blackwell RTX PRO 6000.
 Historical regression tolerances describe fitted-set consistency, not independent
 accuracy. See [0.4.0 prospective validation](validation-0.4.0.md) for the frozen
-new cohort, substantial conservative errors and old/new same-observation comparison.
-No coefficients were fitted on that cohort. Confidence is a qualitative evidence
-grade, never a statistical probability. All `*_gb` fields mean GiB (2**30 bytes).
+new cohort, [0.5.0 multi-GPU validation](multigpu-validation-0.5.0.md), and
+[0.6.0 Blackwell calibration](blackwell-v0.6.0-validation.md). Confidence is a
+qualitative evidence grade, never a statistical probability. All `*_gb` fields
+mean GiB (2**30 bytes).
 
 Compare observed process `peak_reserved_gb` with the process planning proxy
 `total_estimated_gb - safety_margin_gb`. Allocated and reserved differ; device
@@ -37,17 +41,27 @@ For fp32 / fp16 / bf16 runs:
 weights_bytes = num_params * bytes_per_param     # 4.0 / 2.0 / 2.0
 ```
 
-For QLoRA, **only the transformer Linear layers are quantized** by
+For QLoRA, **only standard `nn.Linear` layers are quantized** by
 bitsandbytes. The input embedding, the `lm_head` (a second full matrix when
 `tie_word_embeddings=false`), and the norms stay in full precision — and
 PEFT's `prepare_model_for_kbit_training` **upcasts them to fp32**:
 
 ```
-linear_params  = num_params - embeddings - norms
+linear_params  = num_params - embeddings - norms - fused_moe_experts
 weights_bytes  = linear_params * 0.5
-               + (embeddings + norms) * 4.0        # fp32 after kbit-prepare
+               + (embeddings + norms + fused_moe_experts) * 4.0  # fp32 after kbit-prepare
 quant_overhead = linear_params * metadata_bytes_per_param
 ```
+
+> **Fused-3D MoE QLoRA trap (`0.6.0`)**: In `transformers >= 5.0`, MoE families
+> such as `olmoe` and `qwen3_moe` store routed experts as fused 3D `nn.Parameter`
+> tensors rather than individual `nn.Linear` modules. `bitsandbytes` NF4 does not
+> quantize those 3D tensors, and `prepare_model_for_kbit_training()` upcasts all
+> non-quantized floating-point parameters to FP32 (4 B/param). As a result, NF4
+> QLoRA uses **nearly 2× more VRAM than BF16 LoRA** on `OLMoE-1B-7B` (29.96 GiB vs
+> 15.21 GiB) and OOMs during model load on `Qwen3-30B-A3B` even on a 96 GiB GPU
+> (whereas BF16 LoRA runs at 59.96 GiB). `canifinetune` models this explicitly,
+> emits a high-priority warning, and ranks BF16 LoRA as the top degradation step.
 
 Measured: Qwen2.5-1.5B (tied, vocab 151936) loads at **1.51 GiB**
 (0.61 GiB packed 4-bit + 0.87 GiB fp32 embedding), not the 0.79 GiB an
@@ -162,17 +176,40 @@ log-softmax workspace (4 B) + the fp32 logits gradient allocated in backward
 than the entire 4-bit weight footprint of the 1.5B model. It scales linearly
 with `seq_len * batch * vocab` and is unaffected by gradient checkpointing.
 
-Fused cross-entropy kernels (e.g. Liger) collapse most of this term; the
-estimator models the stock HF Trainer path and says so in `assumptions`.
+Fused cross-entropy kernels (`--loss-backend liger` or `--loss-backend chunked`)
+avoid materializing the full `[batch, seq_len, vocab]` FP32 logits and gradient
+chain. On 96 GB Blackwell across 9 matched Stock vs Liger pairs (0.5B–14B,
+seq 2048–4096), Liger saved **12.9–13.6 B/(token·vocab)** (up to **10.44 GiB** /
+**4.04×** peak reserved reduction on 1.5B QLoRA at seq 4096) and reduced per-layer
+activations via fused RMSNorm/RoPE/SwiGLU (~0.65× factor). Pass
+`--loss-backend liger` (or `--loss-backend chunked`) to model that path explicitly.
+
+## 6b. Post-training tasks (`--task dpo` and `--task grpo`, `0.6.0`)
+
+Beyond SFT (`--task sft`), `0.6.0` adds calibrated memory terms for post-training:
+
+- **DPO (`--task dpo`)**: Processes chosen + rejected sequences (`2 × micro_batch_size`
+  for activations and logits). Under LoRA / QLoRA with `--dpo-ref-mode shared_adapter`
+  (default, PEFT `disable_adapter()`), no separate reference model copy is charged;
+  under full fine-tuning or `--dpo-ref-mode separate`, `reference_model_gb` charges
+  a frozen base-weight copy in `base_dtype`.
+- **GRPO / RLVR (`--task grpo`)**: Models the two peak phases of single-GPU
+  GRPO/RLVR — (a) autoregressive generation of `G = --grpo-group-size` completions
+  of `--completion-len` tokens from `--prompt-len` prompts, adding the GQA
+  `kv_cache_gb` buffer (`2 * layers * kv_heads * head_dim * total_len * G * bs * act_bytes`),
+  and (b) the policy-gradient log-prob backward pass over `(prompt + completion)`
+  micro-batches, taking the tighter peak of generation vs policy backward. See
+  [0.6.0 Blackwell calibration](blackwell-v0.6.0-validation.md) for all 13 DPO/GRPO
+  measurements (`5.77%` MAPE).
 
 ## 7. CUDA / fragmentation overhead
 
 PyTorch's caching allocator, CUDA context, cuBLAS / cuDNN workspaces, and
 fragmentation add a gap between `max_memory_allocated` and `max_memory_reserved`.
 Multi-GPU measurements across Tesla T4 (14.6 GiB), RTX 4080 (16.0 GiB),
-NVIDIA L4 (22.0 GiB), and A100-SXM4 (79.3 GiB) showed that this gap stays
-practically invariant with total GPU capacity for the same workload, instead
-scaling with the workload's allocated working set:
+NVIDIA L4 (22.0 GiB), A100-SXM4 (79.3 GiB), and Blackwell RTX PRO 6000 (95.6 GiB)
+showed that this gap stays practically invariant with total GPU capacity for the
+same workload, instead scaling with the workload's allocated working set:
 
 ```text
 cuda_overhead = 0.25 GiB + min(0.10 * working_set, 2.0 GiB)
@@ -206,9 +243,10 @@ workloads. Prospective reports state the matched yes/no denominators explicitly;
 
 Common reasons for the static estimate diverging from reality:
 
-- **A fused-CE kernel is active** (Liger, cut-cross-entropy): the logits
-  component largely disappears and the estimate is several GiB too high.
-  This is the safe direction, but worth knowing.
+- **A fused-CE kernel is active without passing `--loss-backend liger`**
+  (or `--loss-backend chunked`): if you leave `--loss-backend stock` on a
+  Liger-enabled run, the estimate includes the full logits chain and will be
+  several GiB too high. Pass `--loss-backend liger` when using Liger Kernel.
 - **Very long seq_len (≥ 8192)**: allocator fragmentation grows with the
   largest single tensors; the flat 8% overhead can be too optimistic.
 - **Different attention**: explicitly select `--attn eager` if needed so the

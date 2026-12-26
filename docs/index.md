@@ -78,17 +78,18 @@ truncation and save/reload behavior.
 
 ## What the evidence supports
 
-![0.5.0 multi-GPU calibration chart: cross-GPU MAPE drops from 31.20% to 6.37% across RTX 4080, Tesla T4, NVIDIA L4, and A100-80GB](assets/multigpu-mape-0.5.0.svg)
+![0.6.0 Blackwell 96GB calibration chart: Liger fused-CE savings, fused-3D MoE QLoRA trap, and 5.72% MAPE across 38 Blackwell cases plus 2 OOM boundaries](assets/v0.6.0-blackwell-calibration.svg)
 
-Multi-GPU measurements span **four NVIDIA GPUs (14.6 GiB to 79.3 GiB)**:
+Empirical measurements now span **five NVIDIA GPUs (14.6 GiB to 95.6 GiB, 82 cases)**:
 Windows RTX 4080 plus Linux Colab **Tesla T4** (`fp16`), **NVIDIA L4** (`bf16`),
-and **A100-SXM4-80GB** (`bf16`), covering 0.5B–14B models, LoRA/QLoRA/full
-fine-tuning, and 4 verified CUDA OOM boundaries. With workload-scaled allocator
-overhead (`0.5.0`), retrospective error across all 38 successful runs drops from
-**31.20% MAPE** (`0.4.0`, up to `+253.3%` on A100-80GB) to **6.37% MAPE**
-(`-9.2%` to `+14.3%`), with **0/36** false-feasible and **0/4** false-infeasible
-predictions.
+**A100-SXM4-80GB** (`bf16`), and **RTX PRO 6000 Blackwell** (`95.6 GiB`, `sm_120`, `bf16`),
+covering 0.5B–32B dense models, 64–128 expert MoE models (`OLMoE-1B-7B`,
+`Qwen3-30B-A3B`), Liger Kernel fused linear CE, DPO & GRPO post-training, and
+6 verified CUDA OOM boundaries. Combined retrospective error across all 76
+successful measurements is **6.04% MAPE** (`5.72%` across the 38 Blackwell cases)
+with **0/76** false-feasible and **0/6** false-infeasible predictions.
 
+[0.6.0 Blackwell validation](blackwell-v0.6.0-validation.md) ·
 [0.5.0 multi-GPU measurements](multigpu-validation-0.5.0.md) ·
 [0.4.0 prospective report](validation-0.4.0.md) ·
 [Historical development evidence](rtx4080_baselines.md) ·

@@ -1,0 +1,112 @@
+{
+  "schema_version": 3,
+  "cohort": "moe",
+  "case_name": "olmoe-1b-7b_lora_s2048",
+  "task": "sft",
+  "status": "success",
+  "oom_stage": null,
+  "gpu": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "total_vram_gb": 94.9708,
+    "compute_capability": "12.0"
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "liger-kernel": "0.8.7"
+  },
+  "config": {
+    "base_dtype": "bf16",
+    "attention_implementation": "sdpa",
+    "gradient_checkpointing": true,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_target_scope": "attention",
+    "cohort": "moe",
+    "task": "sft",
+    "case_name": "olmoe-1b-7b_lora_s2048",
+    "model_id": "allenai/OLMoE-1B-7B-0125-Instruct",
+    "method": "lora",
+    "seq_len": 2048,
+    "micro_batch_size": 1,
+    "optimizer": "adamw_torch_fused",
+    "steps": 2
+  },
+  "model_meta": {
+    "model_type": "olmoe",
+    "hidden_size": 2048,
+    "num_hidden_layers": 16,
+    "intermediate_size": 1024,
+    "moe_intermediate_size": null,
+    "num_local_experts": 64,
+    "num_experts_per_tok": 8,
+    "vocab_size": 50304,
+    "tie_word_embeddings": false,
+    "observed_total_params": 6923356160,
+    "observed_trainable_params": 4194304
+  },
+  "measured": {
+    "load_allocated_gb": 12.9036,
+    "load_reserved_gb": 13.0332,
+    "peak_allocated_gb": 14.4774,
+    "peak_reserved_gb": 15.209,
+    "loss_last_step": 11.60926342010498
+  },
+  "avg_step_time_s": 0.4521,
+  "tokens_per_second": 4529.59,
+  "snapshots": [
+    {
+      "label": "before_load",
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0,
+      "max_allocated_gb": 0.0,
+      "max_reserved_gb": 0.0
+    },
+    {
+      "label": "after_load",
+      "allocated_gb": 12.9036,
+      "reserved_gb": 13.0332,
+      "max_allocated_gb": 12.9036,
+      "max_reserved_gb": 13.0332
+    },
+    {
+      "label": "after_optimizer_init",
+      "allocated_gb": 12.9036,
+      "reserved_gb": 13.0332,
+      "max_allocated_gb": 12.9036,
+      "max_reserved_gb": 13.0332
+    },
+    {
+      "label": "after_first_forward",
+      "allocated_gb": 13.6453,
+      "reserved_gb": 14.4004,
+      "max_allocated_gb": 14.0457,
+      "max_reserved_gb": 14.4004
+    },
+    {
+      "label": "after_first_backward",
+      "allocated_gb": 13.1892,
+      "reserved_gb": 14.793,
+      "max_allocated_gb": 14.4149,
+      "max_reserved_gb": 14.793
+    },
+    {
+      "label": "after_first_optimizer_step",
+      "allocated_gb": 13.2049,
+      "reserved_gb": 14.8223,
+      "max_allocated_gb": 14.4149,
+      "max_reserved_gb": 14.8223
+    },
+    {
+      "label": "after_run",
+      "allocated_gb": 13.2049,
+      "reserved_gb": 15.209,
+      "max_allocated_gb": 14.4774,
+      "max_reserved_gb": 15.209
+    }
+  ],
+  "notes": []
+}

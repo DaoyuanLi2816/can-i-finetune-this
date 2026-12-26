@@ -179,6 +179,45 @@ def suggest_degradations(req: EstimateRequest) -> list[DegradationStep]:
         state = step.request
         return step.estimate.feasible == "yes"
 
+    # Fused 3D MoE QLoRA trap: BF16 LoRA uses ~half the VRAM of QLoRA under
+    # transformers >= 5.0 + prepare_model_for_kbit_training().
+    from . import formulas as _F
+    from .model_metadata import fetch_metadata
+
+    try:
+        _md = fetch_metadata(
+            state.model_id,
+            override=state.override,
+            use_network=state.use_network,
+            revision=state.revision,
+        )
+        if (
+            state.method == "qlora"
+            and _F.moe_unquantized_expert_params(_md.arch, _md.family, _md.total_params) > 0
+            and push(
+                "Switch fused-3D MoE from QLoRA to BF16 LoRA "
+                "(avoids bitsandbytes skip + FP32 expert upcast)",
+                method="lora",
+                quantization="none",
+            )
+        ):
+            return steps
+    except ValueError:
+        pass
+
+    # For large-vocab workloads where stock logits exceed ~1.5 GiB, Liger
+    # fused-CE eliminates most of the logits peak without shrinking seq_len.
+    if (
+        state.loss_backend == "stock"
+        and estimate(state).memory.logits_gb >= 1.5
+        and push(
+            "Enable Liger Kernel fused linear cross-entropy (--loss-backend liger)",
+            loss_backend="liger",
+            use_liger_kernel=True,
+        )
+    ):
+        return steps
+
     # A full fine-tune is dominated by full-model gradients + optimizer
     # states; no batch/seq tweak can save it. Suggest PEFT first.
     if state.method == "full" and push(

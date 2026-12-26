@@ -54,7 +54,7 @@ class BenchConfig(TrainingConfig):
 
 class BenchResult(BaseModel):
     schema_version: int = 2
-    estimator_version: str = "0.5.0"
+    estimator_version: str = "0.6.0"
     units: str = "GiB"
     status: str = "not_run"
     completed_steps: int = 0

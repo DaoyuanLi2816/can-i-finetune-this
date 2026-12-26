@@ -32,6 +32,33 @@ def test_demo_calls_same_offline_core():
     assert "--available-vram-gb 8.0" in result["command"]
 
 
+def test_demo_supports_v060_tasks_and_liger():
+    liger = demo_estimate(
+        {
+            "model_id": "Qwen/Qwen2.5-7B-Instruct",
+            "gpu_vram_gb": 24,
+            "seq_len": 2048,
+            "loss_backend": "liger",
+        }
+    )
+    assert "--loss-backend liger" in liger["command"]
+    assert "--liger" in liger["recipe_command"]
+    assert liger["memory"]["logits_gb"] < 0.5
+
+    grpo = demo_estimate(
+        {
+            "model_id": "Qwen/Qwen2.5-7B-Instruct",
+            "task": "grpo",
+            "grpo_group_size": 8,
+            "gpu_vram_gb": 24,
+        }
+    )
+    assert "--task grpo" in grpo["command"]
+    assert "--grpo-group-size 8" in grpo["command"]
+    assert grpo["memory"]["kv_cache_gb"] > 0
+    assert grpo["recipe_command"].startswith("# Generated recipes cover SFT")
+
+
 @pytest.mark.parametrize(
     "payload",
     [

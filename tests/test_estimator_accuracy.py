@@ -456,3 +456,450 @@ def test_cuda_overhead_is_invariant_across_gpu_vram_sizes():
     a100 = estimate(EstimateRequest(**common, gpu_vram_gb=79.251))
     assert t4.memory.cuda_overhead_gb == l4.memory.cuda_overhead_gb == a100.memory.cuda_overhead_gb
     assert a100.memory.cuda_overhead_gb < 1.0
+
+
+# v0.6.0 Blackwell 96GB measurements (NVIDIA RTX PRO 6000 Blackwell Server Edition, 95.59 GiB)
+# covering Liger fused-CE, DPO, GRPO, fused-3D MoE (OLMoE-1B-7B & Qwen3-30B-A3B), and 32B dense.
+MEASURED_BLACKWELL_V060 = [
+    # (model_id, task, method, loss_backend, seq, prompt, comp, g, opt, reserved_gb)
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "sft",
+        "lora",
+        "liger",
+        2048,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        3.5371,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "sft",
+        "lora",
+        "liger",
+        4096,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        3.9375,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "sft",
+        "qlora",
+        "liger",
+        4096,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        3.4258,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "sft",
+        "lora",
+        "liger",
+        2048,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        15.3691,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "sft",
+        "lora",
+        "liger",
+        4096,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        16.2305,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "sft",
+        "qlora",
+        "liger",
+        4096,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        11.3750,
+    ),
+    ("Qwen/Qwen3-8B", "sft", "lora", "liger", 2048, None, None, 4, "adamw_torch_fused", 16.6152),
+    (
+        "Qwen/Qwen2.5-14B-Instruct",
+        "sft",
+        "qlora",
+        "liger",
+        4096,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        19.3262,
+    ),
+    (
+        "Qwen/Qwen2.5-32B-Instruct",
+        "sft",
+        "qlora",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        27.0293,
+    ),
+    (
+        "Qwen/Qwen2.5-32B-Instruct",
+        "sft",
+        "qlora",
+        "stock",
+        2048,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        31.5645,
+    ),
+    (
+        "Qwen/Qwen2.5-32B-Instruct",
+        "sft",
+        "qlora",
+        "liger",
+        2048,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        26.5547,
+    ),
+    (
+        "Qwen/Qwen2.5-32B-Instruct",
+        "sft",
+        "lora",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        64.8770,
+    ),
+    (
+        "allenai/OLMoE-1B-7B-0125-Instruct",
+        "sft",
+        "lora",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        14.1113,
+    ),
+    (
+        "allenai/OLMoE-1B-7B-0125-Instruct",
+        "sft",
+        "lora",
+        "stock",
+        2048,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        15.2090,
+    ),
+    (
+        "allenai/OLMoE-1B-7B-0125-Instruct",
+        "sft",
+        "qlora",
+        "stock",
+        2048,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        29.9551,
+    ),
+    (
+        "allenai/OLMoE-1B-7B-0125-Instruct",
+        "sft",
+        "full",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        52.2852,
+    ),
+    (
+        "Qwen/Qwen3-30B-A3B",
+        "sft",
+        "lora",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        59.9590,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "dpo",
+        "lora",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        7.3496,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "dpo",
+        "lora",
+        "stock",
+        2048,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        11.5273,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "dpo",
+        "full",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        18.8203,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "dpo",
+        "lora",
+        "stock",
+        1024,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        18.8691,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "dpo",
+        "lora",
+        "stock",
+        2048,
+        None,
+        None,
+        4,
+        "adamw_torch_fused",
+        23.2285,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "dpo",
+        "qlora",
+        "stock",
+        2048,
+        None,
+        None,
+        4,
+        "paged_adamw_8bit",
+        19.9355,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "grpo",
+        "lora",
+        "stock",
+        768,
+        256,
+        512,
+        4,
+        "adamw_torch_fused",
+        5.2402,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "grpo",
+        "lora",
+        "chunked",
+        768,
+        256,
+        512,
+        4,
+        "adamw_torch_fused",
+        4.2285,
+    ),
+    (
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "grpo",
+        "lora",
+        "chunked",
+        768,
+        256,
+        512,
+        8,
+        "adamw_torch_fused",
+        4.4180,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "grpo",
+        "lora",
+        "chunked",
+        768,
+        256,
+        512,
+        4,
+        "adamw_torch_fused",
+        15.7695,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "grpo",
+        "lora",
+        "chunked",
+        768,
+        256,
+        512,
+        8,
+        "adamw_torch_fused",
+        16.0020,
+    ),
+    (
+        "Qwen/Qwen2.5-7B-Instruct",
+        "grpo",
+        "qlora",
+        "chunked",
+        768,
+        256,
+        512,
+        8,
+        "paged_adamw_8bit",
+        12.7031,
+    ),
+    (
+        "Qwen/Qwen2.5-14B-Instruct",
+        "grpo",
+        "qlora",
+        "chunked",
+        768,
+        256,
+        512,
+        4,
+        "paged_adamw_8bit",
+        20.0312,
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "model_id,task,method,loss_backend,seq,prompt_len,comp_len,group_size,opt,reserved_gb",
+    MEASURED_BLACKWELL_V060,
+    ids=[
+        f"{m.split('/')[-1]}-{t}-{meth}-{lb}-s{s}-g{g}"
+        for m, t, meth, lb, s, _, _, g, _, _ in MEASURED_BLACKWELL_V060
+    ],
+)
+def test_blackwell_v060_process_reserved_stays_within_15_percent(
+    model_id, task, method, loss_backend, seq, prompt_len, comp_len, group_size, opt, reserved_gb
+):
+    est = estimate(
+        EstimateRequest(
+            model_id=model_id,
+            task=task,
+            method=method,
+            loss_backend=loss_backend,
+            gpu_vram_gb=95.59,
+            seq_len=seq,
+            prompt_len=prompt_len,
+            completion_len=comp_len,
+            grpo_group_size=group_size,
+            micro_batch_size=1,
+            lora_rank=16,
+            optimizer=opt,
+            gradient_checkpointing=True,
+            use_network=False,
+        )
+    )
+    proxy_gb = est.memory.total_estimated_gb - est.memory.safety_margin_gb
+    err = abs(proxy_gb - reserved_gb) / reserved_gb
+    assert err <= 0.15, (
+        f"proxy {proxy_gb:.3f} GiB vs measured {reserved_gb:.3f} GiB "
+        f"({err * 100:.1f}% err) for {model_id} {task} {method} {loss_backend}"
+    )
+
+
+def test_fused_moe_qlora_trap_predicts_oom_and_recommends_bf16_lora():
+    """Qwen3-30B-A3B QLoRA OOMs on 96 GiB (fused 3D experts upcast to fp32);
+    BF16 LoRA fits at ~60 GiB and is surfaced as degradation #1."""
+    from canifinetune.estimator.recommender import suggest_degradations
+
+    req = EstimateRequest(
+        model_id="Qwen/Qwen3-30B-A3B",
+        method="qlora",
+        gpu_vram_gb=95.59,
+        seq_len=1024,
+        optimizer="paged_adamw_8bit",
+        use_network=False,
+    )
+    est = estimate(req)
+    assert est.feasible == "no"
+    assert est.memory.static_model_gb > 100.0
+    assert any("Fused 3D MoE QLoRA trap" in w for w in est.warnings)
+
+    steps = suggest_degradations(req)
+    assert steps[0].request.method == "lora"
+    assert steps[0].estimate.feasible == "yes"
+
+
+def test_dpo_and_grpo_breakdown_components():
+    dpo_full = estimate(
+        EstimateRequest(
+            model_id="Qwen/Qwen2.5-1.5B-Instruct",
+            task="dpo",
+            method="full",
+            gpu_vram_gb=24.0,
+            seq_len=1024,
+            optimizer="adamw_torch_fused",
+            use_network=False,
+        )
+    )
+    assert dpo_full.memory.reference_model_gb > 2.5
+
+    grpo = estimate(
+        EstimateRequest(
+            model_id="Qwen/Qwen2.5-7B-Instruct",
+            task="grpo",
+            method="qlora",
+            loss_backend="chunked",
+            gpu_vram_gb=16.0,
+            prompt_len=256,
+            completion_len=512,
+            grpo_group_size=8,
+            use_network=False,
+        )
+    )
+    assert grpo.memory.kv_cache_gb > 0.2
+    assert grpo.feasible in {"yes", "marginal"}
