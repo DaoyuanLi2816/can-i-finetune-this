@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "cohort": "moe",
+  "case_name": "qwen3-30b-a3b_qlora_s2048",
+  "task": "sft",
+  "status": "oom",
+  "oom_stage": "before_load",
+  "gpu": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "total_vram_gb": 94.9708,
+    "compute_capability": "12.0"
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "liger-kernel": "0.8.7"
+  },
+  "config": {
+    "base_dtype": "bf16",
+    "attention_implementation": "sdpa",
+    "gradient_checkpointing": true,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_target_scope": "attention",
+    "cohort": "moe",
+    "task": "sft",
+    "case_name": "qwen3-30b-a3b_qlora_s2048",
+    "model_id": "Qwen/Qwen3-30B-A3B",
+    "method": "qlora",
+    "seq_len": 2048,
+    "micro_batch_size": 1,
+    "optimizer": "paged_adamw_8bit",
+    "steps": 2
+  },
+  "model_meta": {},
+  "measured": {
+    "load_allocated_gb": null,
+    "load_reserved_gb": null,
+    "peak_allocated_gb": null,
+    "peak_reserved_gb": null,
+    "loss_last_step": null
+  },
+  "avg_step_time_s": 0.0,
+  "tokens_per_second": 0.0,
+  "snapshots": [
+    {
+      "label": "before_load",
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0,
+      "max_allocated_gb": 0.0,
+      "max_reserved_gb": 0.0
+    }
+  ],
+  "notes": [
+    "OOM after before_load: CUDA out of memory. Tried to allocate 1.50 GiB. GPU 0 has a total capacity of 94.97 GiB of which 1.46 GiB is free. Including non-PyTorch memory, this process has 93.50 GiB memory in use. Of the allocated memory 83.21 GiB is allocated by PyTorch, and 9.66 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+  ]
+}

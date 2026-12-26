@@ -126,6 +126,28 @@ KNOWN_MODELS: dict[str, dict[str, Any]] = {
         "total_params": 14_770_033_664,
         "tie_word_embeddings": False,
     },
+    "Qwen/Qwen2.5-32B-Instruct": {
+        "family": "qwen2",
+        "hidden_size": 5120,
+        "num_hidden_layers": 64,
+        "num_attention_heads": 40,
+        "num_key_value_heads": 8,
+        "intermediate_size": 27648,
+        "vocab_size": 152064,
+        "total_params": 32_763_876_352,
+        "tie_word_embeddings": False,
+    },
+    "Qwen/Qwen3-4B": {
+        "family": "qwen3",
+        "hidden_size": 2560,
+        "num_hidden_layers": 36,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 8,
+        "intermediate_size": 9728,
+        "vocab_size": 151936,
+        "total_params": 4_022_468_096,
+        "tie_word_embeddings": True,
+    },
     "Qwen/Qwen3-8B": {
         "family": "qwen3",
         "hidden_size": 4096,
@@ -136,6 +158,44 @@ KNOWN_MODELS: dict[str, dict[str, Any]] = {
         "vocab_size": 151936,
         "total_params": 8_190_735_360,
         "tie_word_embeddings": False,
+    },
+    "Qwen/Qwen3-14B": {
+        "family": "qwen3",
+        "hidden_size": 5120,
+        "num_hidden_layers": 40,
+        "num_attention_heads": 40,
+        "num_key_value_heads": 8,
+        "intermediate_size": 17408,
+        "vocab_size": 151936,
+        "total_params": 14_768_307_200,
+        "tie_word_embeddings": False,
+    },
+    "Qwen/Qwen3-30B-A3B": {
+        "family": "qwen3_moe",
+        "hidden_size": 2048,
+        "num_hidden_layers": 48,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 4,
+        "intermediate_size": 6144,
+        "moe_intermediate_size": 768,
+        "vocab_size": 151936,
+        "total_params": 30_532_122_624,
+        "tie_word_embeddings": False,
+        "num_local_experts": 128,
+        "num_experts_per_tok": 8,
+    },
+    "allenai/OLMoE-1B-7B-0125-Instruct": {
+        "family": "olmoe",
+        "hidden_size": 2048,
+        "num_hidden_layers": 16,
+        "num_attention_heads": 16,
+        "num_key_value_heads": 16,
+        "intermediate_size": 1024,
+        "vocab_size": 50304,
+        "total_params": 6_919_161_856,
+        "tie_word_embeddings": False,
+        "num_local_experts": 64,
+        "num_experts_per_tok": 8,
     },
     "HuggingFaceTB/SmolLM2-1.7B-Instruct": {
         "family": "llama",
@@ -227,6 +287,11 @@ def _from_spec(model_id: str, spec: dict[str, Any], *, source: str) -> ModelMeta
         tie_word_embeddings=bool(spec.get("tie_word_embeddings", True)),
         num_local_experts=max(1, int(spec.get("num_local_experts", 1))),
         num_experts_per_tok=max(1, int(spec.get("num_experts_per_tok", 1))),
+        moe_intermediate_size=(
+            int(spec["moe_intermediate_size"])
+            if spec.get("moe_intermediate_size") is not None
+            else None
+        ),
     )
     total = int(spec.get("total_params") or _estimate_param_count(arch, family=family))
     return ModelMetadata(
@@ -307,6 +372,11 @@ def _from_hf_config(
                 or 1
             ),
         ),
+        moe_intermediate_size=(
+            int(cfg["moe_intermediate_size"])
+            if cfg.get("moe_intermediate_size") is not None
+            else None
+        ),
     )
     total = int(exact_total_params or _estimate_param_count(arch, family=family))
     return ModelMetadata(
@@ -327,7 +397,7 @@ def _from_hf_config(
 def _estimate_param_count(arch: ArchHints, *, family: str = "llama") -> int:
     """Rough param count from arch hints (used when total_params is unknown)."""
     h = arch.hidden_size
-    ff = arch.intermediate_size
+    ff = arch.moe_intermediate_size or arch.intermediate_size
     layers = arch.num_hidden_layers
     vocab = arch.vocab_size
     a = max(1, arch.num_attention_heads)
@@ -354,7 +424,10 @@ def _estimate_param_count(arch: ArchHints, *, family: str = "llama") -> int:
 
 
 _FAMILY_FROM_ID = [
+    (re.compile(r"olmoe", re.I), "olmoe"),
     (re.compile(r"mixtral", re.I), "mixtral"),
+    (re.compile(r"qwen3.*a\d+b", re.I), "qwen3_moe"),
+    (re.compile(r"qwen3", re.I), "qwen3"),
     (re.compile(r"qwen", re.I), "qwen2"),
     (re.compile(r"llama|tinyllama", re.I), "llama"),
     (re.compile(r"mistral", re.I), "mistral"),

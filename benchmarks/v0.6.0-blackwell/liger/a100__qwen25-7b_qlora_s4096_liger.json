@@ -1,0 +1,114 @@
+{
+  "schema_version": 3,
+  "cohort": "liger",
+  "case_name": "qwen25-7b_qlora_s4096_liger",
+  "task": "sft",
+  "status": "success",
+  "oom_stage": null,
+  "gpu": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "total_vram_gb": 94.9708,
+    "compute_capability": "12.0"
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "liger-kernel": "0.8.7"
+  },
+  "config": {
+    "base_dtype": "bf16",
+    "attention_implementation": "sdpa",
+    "gradient_checkpointing": true,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_target_scope": "attention",
+    "cohort": "liger",
+    "task": "sft",
+    "case_name": "qwen25-7b_qlora_s4096_liger",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "method": "qlora",
+    "seq_len": 4096,
+    "micro_batch_size": 1,
+    "optimizer": "paged_adamw_8bit",
+    "use_liger_kernel": true,
+    "loss_backend": "liger",
+    "steps": 2
+  },
+  "model_meta": {
+    "model_type": "qwen2",
+    "hidden_size": 3584,
+    "num_hidden_layers": 28,
+    "intermediate_size": 18944,
+    "moe_intermediate_size": null,
+    "num_local_experts": 1,
+    "num_experts_per_tok": 1,
+    "vocab_size": 152064,
+    "tie_word_embeddings": false,
+    "observed_total_params": 4363064832,
+    "observed_trainable_params": 10092544
+  },
+  "measured": {
+    "load_allocated_gb": 7.2486,
+    "load_reserved_gb": 9.4336,
+    "peak_allocated_gb": 10.3318,
+    "peak_reserved_gb": 11.375,
+    "loss_last_step": 12.262680053710938
+  },
+  "avg_step_time_s": 1.2926,
+  "tokens_per_second": 3168.76,
+  "snapshots": [
+    {
+      "label": "before_load",
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0,
+      "max_allocated_gb": 0.0,
+      "max_reserved_gb": 0.0
+    },
+    {
+      "label": "after_load",
+      "allocated_gb": 7.2486,
+      "reserved_gb": 9.4336,
+      "max_allocated_gb": 8.2261,
+      "max_reserved_gb": 9.4336
+    },
+    {
+      "label": "after_optimizer_init",
+      "allocated_gb": 7.2486,
+      "reserved_gb": 9.4336,
+      "max_allocated_gb": 8.2261,
+      "max_reserved_gb": 9.4336
+    },
+    {
+      "label": "after_first_forward",
+      "allocated_gb": 8.9243,
+      "reserved_gb": 11.3379,
+      "max_allocated_gb": 10.0505,
+      "max_reserved_gb": 11.3379
+    },
+    {
+      "label": "after_first_backward",
+      "allocated_gb": 7.4579,
+      "reserved_gb": 11.3574,
+      "max_allocated_gb": 10.3126,
+      "max_reserved_gb": 11.3574
+    },
+    {
+      "label": "after_first_optimizer_step",
+      "allocated_gb": 7.4394,
+      "reserved_gb": 11.373,
+      "max_allocated_gb": 10.3126,
+      "max_reserved_gb": 11.373
+    },
+    {
+      "label": "after_run",
+      "allocated_gb": 7.4394,
+      "reserved_gb": 11.375,
+      "max_allocated_gb": 10.3318,
+      "max_reserved_gb": 11.375
+    }
+  ],
+  "notes": []
+}

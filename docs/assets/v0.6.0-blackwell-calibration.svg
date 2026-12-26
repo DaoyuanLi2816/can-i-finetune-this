@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" role="img" aria-label="canifinetune 0.6.0 Blackwell 96GB calibration: Liger fused-CE savings, fused-3D MoE QLoRA trap, and 5.72% MAPE across 38 measured cases plus 2 OOM boundaries">
+<defs><style>
+.bg{fill:#ffffff}.card{fill:#f8fafc;stroke:#e2e8f0;stroke-width:1.2;rx:10}
+.title{font:700 15px 'Segoe UI',system-ui,sans-serif;fill:#0f172a}
+.sub{font:500 11.5px 'Segoe UI',system-ui,sans-serif;fill:#475569}
+.panel-t{font:700 12.5px 'Segoe UI',system-ui,sans-serif;fill:#0f172a}
+.lbl{font:500 10.5px 'Segoe UI',system-ui,sans-serif;fill:#334155}
+.val{font:700 10px 'Segoe UI',system-ui,sans-serif;fill:#0f172a}
+.val-red{font:700 10px 'Segoe UI',system-ui,sans-serif;fill:#b91c1c}
+.val-teal{font:700 10px 'Segoe UI',system-ui,sans-serif;fill:#0f766e}
+.axis{stroke:#94a3b8;stroke-width:1}
+.grid{stroke:#e2e8f0;stroke-width:0.8;stroke-dasharray:3 3}
+</style></defs>
+<rect class="bg" x="0" y="0" width="980" height="390" rx="12"/>
+<text class="title" x="20" y="28">canifinetune v0.6.0 — 96 GB Blackwell Empirical Calibration (40 Cases: Liger, DPO/GRPO, MoE, 32B)</text>
+<text class="sub" x="20" y="47">5 NVIDIA GPUs combined (82 cases = 76 ok + 6 OOM): 6.04% MAPE · 0 false feasible · 0 false infeasible · Blackwell cohort: 5.72% MAPE</text>
+<rect class="card" x="18" y="64" width="306" height="308"/>
+<text class="panel-t" x="32" y="88">1. Liger Fused-CE Peak VRAM</text>
+<text class="lbl" x="32" y="104">Saves 5.0–10.4 GiB (13.2 B/tok/vocab)</text>
+<rect x="32" y="114" width="10" height="10" rx="2" fill="#94a3b8"/>
+<text class="lbl" x="46" y="123">Stock HF</text>
+<rect x="110" y="114" width="10" height="10" rx="2" fill="#0d9488"/>
+<text class="lbl" x="124" y="123">Liger Kernel</text>
+<text class="lbl" x="32" y="160">1.5B QLoRA 4K</text>
+<rect x="114" y="142" width="61.4" height="15" rx="3" fill="#94a3b8"/>
+<text class="val" x="180.4" y="153">13.9G</text>
+<rect x="114" y="161" width="15.2" height="15" rx="3" fill="#0d9488"/>
+<text class="val-teal" x="134.2" y="172">3.4G</text>
+<text class="lbl" x="32" y="214">7B QLoRA 4K</text>
+<rect x="114" y="196" width="96.6" height="15" rx="3" fill="#94a3b8"/>
+<text class="val" x="215.6" y="207">21.8G</text>
+<rect x="114" y="215" width="50.4" height="15" rx="3" fill="#0d9488"/>
+<text class="val-teal" x="169.4" y="226">11.4G</text>
+<text class="lbl" x="32" y="268">14B QLoRA 4K</text>
+<rect x="114" y="250" width="131.8" height="15" rx="3" fill="#94a3b8"/>
+<text class="val" x="250.8" y="261">29.8G</text>
+<rect x="114" y="269" width="85.6" height="15" rx="3" fill="#0d9488"/>
+<text class="val-teal" x="204.6" y="280">19.3G</text>
+<text class="lbl" x="32" y="322">32B QLoRA 2K</text>
+<rect x="114" y="304" width="139.8" height="15" rx="3" fill="#94a3b8"/>
+<text class="val" x="258.8" y="315">31.6G</text>
+<rect x="114" y="323" width="117.6" height="15" rx="3" fill="#0d9488"/>
+<text class="val-teal" x="236.6" y="334">26.6G</text>
+<rect class="card" x="338" y="64" width="306" height="308"/>
+<text class="panel-t" x="352" y="88">2. Fused-3D MoE QLoRA Trap</text>
+<text class="lbl" x="352" y="104">3D experts skip 4-bit → FP32 upcast (~2×)</text>
+<rect x="352" y="114" width="10" height="10" rx="2" fill="#2563eb"/>
+<text class="lbl" x="366" y="123">BF16 LoRA</text>
+<rect x="440" y="114" width="10" height="10" rx="2" fill="#dc2626"/>
+<text class="lbl" x="454" y="123">NF4 QLoRA (upcast)</text>
+<text class="lbl" x="352" y="163">OLMoE 7B LoRA</text>
+<rect x="456" y="148" width="19.8" height="22" rx="4" fill="#2563eb"/>
+<text class="val" x="480.8" y="163">15.2G</text>
+<text class="lbl" x="352" y="215">OLMoE 7B QLoRA</text>
+<rect x="456" y="200" width="38.9" height="22" rx="4" fill="#dc2626"/>
+<text class="val-red" x="499.9" y="215">30.0G</text>
+<text class="lbl" x="352" y="267">Qwen3-30B LoRA</text>
+<rect x="456" y="252" width="77.9" height="22" rx="4" fill="#2563eb"/>
+<text class="val" x="538.9" y="267">60.0G</text>
+<text class="lbl" x="352" y="319">Qwen3-30B QLoRA</text>
+<rect x="456" y="304" width="124.3" height="22" rx="4" fill="#dc2626"/>
+<text class="val-red" x="585.3" y="319">OOM</text>
+<rect class="card" x="658" y="64" width="304" height="308"/>
+<text class="panel-t" x="672" y="88">3. Predicted vs Measured (38 Cases)</text>
+<text class="lbl" x="672" y="104">Blackwell MAPE 5.72% · max 12.3%</text>
+<line class="grid" x1="702.0" y1="140" x2="702.0" y2="326"/>
+<line class="grid" x1="702" y1="326.0" x2="938" y2="326.0"/>
+<text class="lbl" x="694.0" y="340">0</text>
+<text class="lbl" x="678" y="330.0">0</text>
+<line class="grid" x1="769.4" y1="140" x2="769.4" y2="326"/>
+<line class="grid" x1="702" y1="272.9" x2="938" y2="272.9"/>
+<text class="lbl" x="761.4" y="340">20</text>
+<text class="lbl" x="678" y="276.9">20</text>
+<line class="grid" x1="836.9" y1="140" x2="836.9" y2="326"/>
+<line class="grid" x1="702" y1="219.7" x2="938" y2="219.7"/>
+<text class="lbl" x="828.9" y="340">40</text>
+<text class="lbl" x="678" y="223.7">40</text>
+<line class="grid" x1="904.3" y1="140" x2="904.3" y2="326"/>
+<line class="grid" x1="702" y1="166.6" x2="938" y2="166.6"/>
+<text class="lbl" x="896.3" y="340">60</text>
+<text class="lbl" x="678" y="170.6">60</text>
+<line class="axis" x1="702" y1="326" x2="938" y2="326"/>
+<line class="axis" x1="702" y1="326" x2="702" y2="140"/>
+<line x1="702" y1="326" x2="938" y2="140" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+<circle cx="713.9" cy="315.6" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="731.3" cy="303.3" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="715.3" cy="314.3" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="750.0" cy="289.9" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="713.5" cy="317.5" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="748.7" cy="292.9" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="767.2" cy="276.5" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="802.4" cy="251.3" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="753.8" cy="281.8" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="770.9" cy="268.0" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="756.7" cy="278.9" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="790.9" cy="253.9" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="740.4" cy="296.8" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="775.6" cy="270.5" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="758.0" cy="277.8" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="774.9" cy="264.2" r="4.2" fill="#0d9488" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="878.3" cy="180.6" r="4.2" fill="#ea580c" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="749.6" cy="284.8" r="4.2" fill="#ea580c" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="753.3" cy="282.2" r="4.2" fill="#ea580c" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="803.0" cy="248.6" r="4.2" fill="#ea580c" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="904.1" cy="162.0" r="4.2" fill="#ea580c" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="765.5" cy="271.6" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="726.8" cy="305.0" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="740.9" cy="293.3" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="765.6" cy="269.7" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="780.3" cy="257.0" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="769.2" cy="273.9" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="716.3" cy="314.8" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="719.7" cy="312.1" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="716.9" cy="314.6" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="769.5" cy="275.8" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="755.2" cy="281.8" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="755.9" cy="281.3" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="744.8" cy="294.4" r="4.2" fill="#7c3aed" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="920.7" cy="147.4" r="4.2" fill="#2563eb" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="793.1" cy="252.2" r="4.2" fill="#2563eb" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="791.5" cy="255.0" r="4.2" fill="#2563eb" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<circle cx="808.4" cy="242.0" r="4.2" fill="#2563eb" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9"/>
+<text class="lbl" x="770" y="356">Measured reserved (GiB)</text>
+<circle cx="678" cy="119" r="3.5" fill="#0d9488"/>
+<text class="lbl" x="685" y="122.5">Liger</text>
+<circle cx="730" cy="119" r="3.5" fill="#7c3aed"/>
+<text class="lbl" x="737" y="122.5">DPO/GRPO</text>
+<circle cx="812" cy="119" r="3.5" fill="#ea580c"/>
+<text class="lbl" x="819" y="122.5">MoE</text>
+<circle cx="862" cy="119" r="3.5" fill="#2563eb"/>
+<text class="lbl" x="869" y="122.5">32B</text>
+</svg>
