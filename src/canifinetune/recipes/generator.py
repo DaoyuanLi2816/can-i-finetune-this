@@ -16,7 +16,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pydantic import Field
 
 from .. import __version__
-from ..configuration import TrainingConfig, resolve_targets
+from ..configuration import TrainingConfig, resolve_targets, validate_executable
 from ..estimator.memory import EstimateRequest, estimate
 from ..estimator.model_metadata import fetch_metadata
 
@@ -135,6 +135,7 @@ _FILES = [
 
 
 def generate_recipe(req: RecipeRequest) -> GeneratedRecipe:
+    validate_executable(req)
     out = Path(req.output_dir)
     if out.exists() and any(out.iterdir()) and not req.overwrite:
         raise FileExistsError(

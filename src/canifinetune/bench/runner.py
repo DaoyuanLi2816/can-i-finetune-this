@@ -20,7 +20,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from ..configuration import TrainingConfig
+from ..configuration import TrainingConfig, validate_executable
 from ..estimator.memory import EstimateRequest, estimate
 from ..estimator.model_metadata import fetch_metadata
 from ..training.runtime import (
@@ -159,6 +159,23 @@ def _estimate_request(cfg, gpu_total_gb, gpu_free_gb=None):
 
 def run_bench(cfg: BenchConfig) -> BenchResult:
     """Run the benchmark and return a fully populated :class:`BenchResult`."""
+    try:
+        validate_executable(cfg)
+    except ValueError as exc:
+        return BenchResult(
+            config=cfg,
+            method=cfg.method,
+            requested_configuration=cfg.training_fields(),
+            model_family="unknown",
+            timestamp=utc_now_iso(),
+            env={},
+            gpu={},
+            snapshots=[],
+            success=False,
+            status="configuration_error",
+            notes=[str(exc)],
+        )
+
     snapshots: list[MemorySnapshot] = []
     notes: list[str] = []
 

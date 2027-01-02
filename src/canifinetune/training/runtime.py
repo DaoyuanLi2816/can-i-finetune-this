@@ -16,7 +16,12 @@ import yaml
 from pydantic import Field
 
 from .. import __version__
-from ..configuration import TrainingConfig, resolve_targets, validate_base_checkpoint
+from ..configuration import (
+    TrainingConfig,
+    resolve_targets,
+    validate_base_checkpoint,
+    validate_executable,
+)
 from ..utils.logging import utc_now_iso
 from .data import load_records
 
@@ -297,6 +302,8 @@ def _write_json(path, data):
 
 
 def train(config: RunConfig):
+    validate_executable(config)
+
     import torch
     from transformers import (
         AutoTokenizer,
