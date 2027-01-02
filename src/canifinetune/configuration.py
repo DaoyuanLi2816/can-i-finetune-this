@@ -55,6 +55,8 @@ class TrainingConfig(BaseModel):
             object.__setattr__(self, "quantization", "none")
         elif self.quantization not in {"nf4", "nf4_double_quant", "fp4", "int4", "int8"}:
             raise ValueError("QLoRA supports nf4, nf4_double_quant, fp4/int4 or int8")
+        if self.use_liger_kernel and self.loss_backend == "chunked":
+            raise ValueError("loss_backend='chunked' conflicts with use_liger_kernel=True")
         if self.use_liger_kernel or self.loss_backend == "liger":
             object.__setattr__(self, "loss_backend", "liger")
             object.__setattr__(self, "use_liger_kernel", True)
@@ -75,6 +77,20 @@ class TrainingConfig(BaseModel):
 
     def training_fields(self) -> dict:
         return {name: getattr(self, name) for name in TrainingConfig.model_fields}
+
+
+def validate_executable(config: TrainingConfig) -> None:
+    """Keep estimation options available without silently running a different workload."""
+    if config.task != "sft":
+        raise ValueError(
+            f"task={config.task!r} is only supported by estimate. "
+            "Recipes and synthetic benchmarks require task='sft'."
+        )
+    if config.loss_backend == "chunked":
+        raise ValueError(
+            "loss_backend='chunked' is only supported by estimate. "
+            "Use loss_backend='stock' for standard SFT."
+        )
 
 
 def resolve_targets(config: TrainingConfig, family: str) -> list[str]:

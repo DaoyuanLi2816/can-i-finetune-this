@@ -50,6 +50,11 @@ must already be granted. Flash Attention and Linux/Triton Liger are experimental
 not release-qualified. Liger uses a separate low-confidence stock planning proxy,
 never stock calibration or a stock-loss accuracy claim.
 
+Use `canifinetune estimate` to plan DPO, GRPO or chunked loss. Generated recipes
+and synthetic benchmarks run SFT only. They reject `task: dpo`, `task: grpo`
+and `loss_backend: chunked` before loading weights. The same check runs when
+you edit a generated `config.yaml` and start `train.py`.
+
 Trainer executes genuine optimizer updates and requires finite loss. A successful
 save is staged then renamed to model/adapter. Failed/OOM/save-error runs record
 an error, remove partial staged artifacts and cannot pass evaluation. Successful

@@ -32,6 +32,15 @@ def test_demo_calls_same_offline_core():
     assert "--available-vram-gb 8.0" in result["command"]
 
 
+def test_chunked_estimate_does_not_offer_a_stock_recipe():
+    payload = {"model_id": "Qwen/Qwen2.5-7B-Instruct", "seq_len": 4096}
+    chunked = demo_estimate({**payload, "loss_backend": "chunked"})
+    assert "--loss-backend chunked" in chunked["command"]
+    assert chunked["recipe_command"].startswith("#")
+    assert "chunked" in chunked["recipe_command"]
+    assert demo_estimate(payload)["recipe_command"].startswith("canifinetune recipe ")
+
+
 def test_demo_supports_v060_tasks_and_liger():
     liger = demo_estimate(
         {

@@ -76,7 +76,12 @@ def demo_estimate(payload):
     if config.available_vram_gb is not None:
         parts.extend(["--available-vram-gb", str(config.available_vram_gb)])
     result["command"] = " ".join(parts)
-    if config.task == "sft":
+    if config.task == "sft" and config.loss_backend == "chunked":
+        result["recipe_command"] = (
+            "# Generated recipes do not support chunked loss. "
+            "Re-estimate with stock or Liger loss before generating a recipe."
+        )
+    elif config.task == "sft":
         recipe_parts = [
             "canifinetune recipe",
             "--model",
